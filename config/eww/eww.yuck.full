@@ -1,0 +1,45 @@
+(defpoll time :interval "5s"
+  "date '+%H:%M'")
+
+(defpoll weather :interval "10m"
+  "~/.config/eww/scripts/weather.sh")
+
+(defpoll layout :interval "2s"
+  "/home/ks/.config/eww/scripts/layout.sh")
+
+(deflisten workspaces-json :initial "[]"
+  "~/.config/eww/scripts/workspaces-listen.sh")
+
+(defwidget workspaces []
+  (box :class "workspaces"
+       :spacing 6
+    (for ws in workspaces-json
+      (button :class {ws.focused ? "ws active" : ws.urgent ? "ws urgent" : "ws"}
+              :onclick "i3-msg workspace ${ws.name}"
+        (label :text "${ws.name}")))))
+
+(defwidget bar []
+  (box :class "bar"
+       :orientation "h"
+       :space-evenly false
+    (box :class "left" :hexpand true :halign "start"
+      (workspaces))
+    (box :class "center" :hexpand true :halign "center"
+      (label :text "Desktop"))
+    (box :class "right" :hexpand true :halign "end" :space-evenly false :spacing 8
+      (label :class "layout" :text layout)
+      (label :class "weather" :text weather)
+      (label :text time))))
+
+(defwindow topbar
+  :monitor 0
+  :geometry (geometry :x "1%"
+                      :y "8px"
+                      :width "98%"
+                      :height "30px"
+                      :anchor "top center")
+  :stacking "fg"
+  :exclusive true
+  :focusable false
+  :windowtype "dock"
+  (bar))

@@ -1,0 +1,126 @@
+* {
+  all: unset;
+  font-family: "monospace";
+  font-size: 12px;
+}
+
+.bar {
+  background-color: rgba(30, 30, 46, 0.92);
+  color: #cdd6f4;
+  border: 1px solid #89b4fa;
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+
+.workspaces {
+  margin-left: 4px;
+}
+
+.ws {
+  color: #cdd6f4;
+  background-color: rgba(69, 71, 90, 0.75);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.ws:hover {
+  background-color: rgba(137, 180, 250, 0.35);
+}
+
+.ws.active {
+  color: #1e1e2e;
+  background-color: #89b4fa;
+}
+
+.ws.urgent {
+  color: #1e1e2e;
+  background-color: #f38ba8;
+}
+
+.right label {
+  margin-right: 10px;
+}
+
+.layout {
+  color: #1e1e2e;
+  background-color: #a6e3a1;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.ai-bars {
+  margin-right: 6px;
+}
+
+.ai-icon {
+  font-size: 8px;
+  color: #cdd6f4;
+  min-width: 8px;
+}
+
+.bar-pair {
+  margin-top: 1px;
+}
+
+.ai-track {
+  min-width: 144px;
+  min-height: 4px;
+  border-radius: 999px;
+  background-color: rgba(69, 71, 90, 0.9);
+}
+
+.ai-fill {
+  min-height: 4px;
+  border-radius: 999px;
+}
+
+.empty {
+  background-color: #a6e3a1;
+}
+
+.low {
+  background-color: #89b4fa;
+}
+
+.medium {
+  background-color: #f9e2af;
+}
+
+.high {
+  background-color: #f38ba8;
+}
+
+.anthropic-icon {
+  color: #d9c7a3;
+}
+
+.openai-icon {
+  color: #a6adc8;
+}
+
+.ai-popup {
+  background-color: rgba(30, 30, 46, 0.96);
+  color: #cdd6f4;
+  border: 1px solid #89b4fa;
+  border-radius: 12px;
+  padding: 1px;
+}
+
+.ai-popup-title {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.ai-popup-row {
+  min-width: 10px;
+}
+
+.ai-chart {
+  margin-top: 6px;
+}
+
+.ai-icon-button {
+  all: unset;
+  padding: 0;
+  margin: 0;
+}

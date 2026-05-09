@@ -1,0 +1,131 @@
+(defpoll time :interval "5s"
+  "date '+%H:%M'")
+
+(defpoll weather :interval "10m"
+  "~/.config/eww/scripts/weather.sh")
+
+(defpoll layout :interval "1s"
+  "/home/ks/.config/eww/scripts/layout.sh")
+
+(deflisten workspaces-json :initial "[]"
+  "~/.config/eww/scripts/workspaces-listen.sh")
+
+(defwidget workspaces []
+  (box :class "workspaces"
+       :spacing 6
+    (for ws in workspaces-json
+      (button :class {ws.focused ? "ws active" : ws.urgent ? "ws urgent" : "ws"}
+              :onclick "i3-msg workspace ${ws.name}"
+        (label :text "${ws.name}")))))
+
+(defwidget bar []
+  (box :class "bar"
+       :orientation "h"
+       :space-evenly false
+    (box :class "left" :hexpand true :halign "start"
+      (workspaces))
+    (box :class "center" :hexpand true :halign "center"
+      (label :text "Desktop"))
+    (box :class "right" :hexpand true :halign "end" :space-evenly false :spacing 8
+      (ai-bars)
+      (label :class "layout" :text layout)
+      (label :class "weather" :text weather)
+      (label :text time))))
+
+(defwindow topbar
+  :monitor 0
+  :geometry (geometry :x "8px"
+                      :y "8px"
+                      :width "3424px"
+                      :height "30px"
+                      :anchor "top left")
+  :exclusive false
+  :focusable false
+  (bar))
+
+(defpoll ai-usage :interval "5m"
+  "~/.config/eww/scripts/ai-usage-json.sh")
+
+(defwidget ai-bars []
+  (box :class "ai-bars" :orientation "h" :space-evenly false :hexpand false :spacing 8
+    (button :class "ai-icon-button"
+        :onclick "~/.config/eww/scripts/ai-popup-toggle.sh claude"
+  (image :class "ai-icon"
+         :path "/home/ks/.config/eww/assets/claude.light.svg"
+         :image-width 25
+         :image-height 25))
+    (box :class "bar-pair" :orientation "v" :hexpand false :spacing 3
+      (box :class "ai-track" :hexpand false
+        (box :class {ai-usage.claude.five == 0 ? "ai-fill empty" : ai-usage.claude.five < 50 ? "ai-fill low" : ai-usage.claude.five < 85 ? "ai-fill medium" : "ai-fill high"}
+             :width {ai-usage.claude.five_px}))
+      (box :class "ai-track" :hexpand false
+        (box :class {ai-usage.claude.seven == 0 ? "ai-fill empty" : ai-usage.claude.seven < 50 ? "ai-fill low" : ai-usage.claude.seven < 85 ? "ai-fill medium" : "ai-fill high"}
+             :width {ai-usage.claude.seven_px})))
+    (button :class "ai-icon-button"
+        :onclick "~/.config/eww/scripts/ai-popup-toggle.sh codex"
+  (image :class "ai-icon"
+         :path "/home/ks/.config/eww/assets/openai.light.svg"
+         :image-width 25
+         :image-height 25))
+    (box :class "bar-pair" :orientation "v" :hexpand false :spacing 3
+      (box :class "ai-track" :hexpand false
+        (box :class {ai-usage.codex.five == 0 ? "ai-fill empty" : ai-usage.codex.five < 50 ? "ai-fill low" : ai-usage.codex.five < 85 ? "ai-fill medium" : "ai-fill high"}
+             :width {ai-usage.codex.five_px}))
+      (box :class "ai-track" :hexpand false
+        (box :class {ai-usage.codex.seven == 0 ? "ai-fill empty" : ai-usage.codex.seven < 50 ? "ai-fill low" : ai-usage.codex.seven < 85 ? "ai-fill medium" : "ai-fill high"}
+             :width {ai-usage.codex.seven_px})))))
+
+
+
+(defvar claude-5h-chart "/home/ks/.cache/eww/ai-usage-chart-claude-five.png")
+(defvar claude-7d-chart "/home/ks/.cache/eww/ai-usage-chart-claude-seven.png")
+(defvar codex-5h-chart "/home/ks/.cache/eww/ai-usage-chart-codex-five.png")
+(defvar codex-7d-chart "/home/ks/.cache/eww/ai-usage-chart-codex-seven.png")
+
+(defwidget claude-popup []
+  (box :class "ai-popup" :orientation "v" :spacing 6
+    (label :class "ai-popup-title" :text "Claude")
+    (box :class "ai-popup-row" :orientation "h"
+      (label :text "5h")
+      (label :text "${ai-usage.claude.five}%"))
+    (image :class "ai-chart" :path claude-5h-chart :image-width 180 :image-height 42)
+    (box :class "ai-popup-row" :orientation "h"
+      (label :text "7d")
+      (label :text "${ai-usage.claude.seven}%"))
+    (image :class "ai-chart" :path claude-7d-chart :image-width 180 :image-height 42)))
+
+(defwindow claude_popup
+  :monitor 0
+  :geometry (geometry :x "-350px"
+                      :y "44px"
+                      :width "100px"
+                      :height "75px"
+                      :anchor "top right")
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (claude-popup))
+
+(defwidget codex-popup []
+  (box :class "ai-popup" :orientation "v" :spacing 6
+    (label :class "ai-popup-title" :text "Codex")
+    (box :class "ai-popup-row" :orientation "h"
+      (label :text "5h")
+      (label :text "${ai-usage.codex.five}%"))
+    (image :class "ai-chart" :path codex-5h-chart :image-width 180 :image-height 42)
+    (box :class "ai-popup-row" :orientation "h"
+      (label :text "7d")
+      (label :text "${ai-usage.codex.seven}%"))
+    (image :class "ai-chart" :path codex-7d-chart :image-width 180 :image-height 42)))
+
+(defwindow codex_popup
+  :monitor 0
+  :geometry (geometry :x "-150px"
+                      :y "44px"
+                      :width "100px"
+                      :height "75px"
+                      :anchor "top right")
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (codex-popup))

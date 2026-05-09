@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+pkill picom 2>/dev/null
+sleep 0.2
+picom --config "$HOME/.config/picom/picom.conf"
