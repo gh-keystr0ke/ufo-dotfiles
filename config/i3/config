@@ -226,7 +226,7 @@ client.urgent           #bf616a #bf616a #ffffff #bf616a   #bf616a
 client.placeholder      #000000 #0c0c0c #ffffff #000000   #0c0c0c
 
 exec_always --no-startup-id ~/.local/bin/start-picom
-exec --no-startup-id nitrogen --restore
+# exec --no-startup-id nitrogen --restore
 
 # Workspace switching
 bindsym $mod+Ctrl+Left workspace prev
@@ -263,3 +263,6 @@ bindsym Shift+Print exec --no-startup-id sh -c "maim | xclip -selection clipboar
 bindsym Ctrl+Print exec --no-startup-id sh -c "maim -s ~/Pictures/Screenshots/screenshot-$(date +%F-%H%M%S).png"
 bindsym $mod+Shift+s exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
 bindsym $mod+Shift+4 exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
+
+# rotating wallpapers
+exec_always --no-startup-id sh -c "pkill -f "[r]otate-wallpaper.sh" 2>/dev/null; /home/ks/.config/wallpaper/rotate-wallpaper.sh 600"
