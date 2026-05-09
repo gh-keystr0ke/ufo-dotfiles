@@ -1,0 +1,21 @@
+keymap:
+  - name: wezterm
+    application:
+      only:
+        - "org.wezfurlong.wezterm.org.wezfurlong.wezterm"
+    remap:
+      Super-c: Ctrl-Shift-c
+      Super-v: Ctrl-Shift-v
+
+  - name: mac-like-common
+    application:
+      not:
+        - "org.wezfurlong.wezterm.org.wezfurlong.wezterm"
+    remap:
+      Super-c: Ctrl-c
+      Super-v: Ctrl-v
+      Super-x: Ctrl-x
+      Super-z: Ctrl-z
+      Super-Shift-z: Ctrl-Shift-z
+      Super-s: Ctrl-s
+      Super-a: Ctrl-a
