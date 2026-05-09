@@ -27,9 +27,14 @@ mkdir -p "$HOME/.local/bin"
 
 rm -rf "$HOME/.config/i3"
 rm -rf "$HOME/.config/eww"
+rm -rf "$HOME/.config/xremap"
 
 cp -a "$tmp/config/i3" "$HOME/.config/i3"
 cp -a "$tmp/config/eww" "$HOME/.config/eww"
+
+if [ -d "$tmp/config/xremap" ]; then
+  cp -a "$tmp/config/xremap" "$HOME/.config/xremap"
+fi
 
 for f in start-picom start-gxkb; do
   if [ -e "$tmp/local/bin/$f" ]; then
