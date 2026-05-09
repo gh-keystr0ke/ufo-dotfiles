@@ -177,3 +177,48 @@
   color: #a6adc8;
   min-width: 54px;
 }
+
+.time-button {
+  all: unset;
+  color: #cdd6f4;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.time-button:hover {
+  background-color: rgba(137, 180, 250, 0.25);
+}
+
+.calendar-popup {
+  background-color: rgba(30, 30, 46, 0.96);
+  color: #cdd6f4;
+  border: 1px solid #89b4fa;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.calendar-title {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.calendar-text {
+  font-family: "JetBrains Mono", "monospace";
+  font-size: 12px;
+}
+
+.calendar-popup {
+  padding: 8px 10px;
+}
+
+.calendar-text {
+  margin: 0;
+}
+
+.calendar-popup {
+  padding: 7px 10px 5px 10px;
+}
+
+.calendar-text {
+  margin: 0;
+}

@@ -1,3 +1,6 @@
+(defpoll calendar-text :interval "1h"
+  "~/.config/eww/scripts/calendar.sh")
+
 (defpoll time :interval "5s"
   "date '+%H:%M'")
 
@@ -34,7 +37,9 @@
       (ai-bars)
       (label :class "layout" :text layout)
       (label :class "weather" :text weather)
-      (label :text time))))
+      (button :class "time-button"
+              :onclick "~/.config/eww/scripts/calendar-popup-toggle.sh"
+        (label :text time)))))
 
 (defwindow topbar
   :monitor 0
@@ -183,3 +188,19 @@
   :exclusive false
   :focusable false
   (sys-popup))
+
+
+(defwidget calendar-popup []
+  (box :class "calendar-popup" :orientation "v" :space-evenly false
+    (label :class "calendar-text" :text calendar-text)))
+
+(defwindow calendar_popup
+  :monitor 0
+  :geometry (geometry :x "-12px"
+                      :y "42px"
+                      :width "245px"
+                      :height "150px"
+                      :anchor "top right")
+  :exclusive false
+  :focusable false
+  (calendar-popup))
