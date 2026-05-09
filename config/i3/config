@@ -256,3 +256,8 @@ bindsym $mod+Ctrl+space focus mode_toggle
 
 # mac-like shortcuts
 exec_always --no-startup-id /home/ks/.config/xremap/start.sh
+
+# screenshots
+bindsym Print exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
+bindsym Shift+Print exec --no-startup-id sh -c "maim | xclip -selection clipboard -t image/png"
+bindsym Ctrl+Print exec --no-startup-id sh -c "maim -s ~/Pictures/Screenshots/screenshot-$(date +%F-%H%M%S).png"
