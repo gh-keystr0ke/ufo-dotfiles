@@ -1,0 +1,4 @@
+rollback-backups/
+*.bak.*
+*.backup-*
+*.before-*

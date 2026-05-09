@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$HOME/dotfiles"
+target="${1:-HEAD}"
+ts="$(date +%F-%H%M%S)"
+tmp="$(mktemp -d)"
+
+cleanup() {
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+cd "$repo"
+
+echo "Rolling back live configs from git target: $target"
+
+mkdir -p "$repo/rollback-backups/$ts"
+
+cp -a "$HOME/.config/i3" "$repo/rollback-backups/$ts/i3" 2>/dev/null || true
+cp -a "$HOME/.config/eww" "$repo/rollback-backups/$ts/eww" 2>/dev/null || true
+
+git archive "$target" config local | tar -x -C "$tmp"
+
+mkdir -p "$HOME/.config"
+mkdir -p "$HOME/.local/bin"
+
+rm -rf "$HOME/.config/i3"
+rm -rf "$HOME/.config/eww"
+
+cp -a "$tmp/config/i3" "$HOME/.config/i3"
+cp -a "$tmp/config/eww" "$HOME/.config/eww"
+
+for f in start-picom start-gxkb; do
+  if [ -e "$tmp/local/bin/$f" ]; then
+    cp -a "$tmp/local/bin/$f" "$HOME/.local/bin/$f"
+    chmod +x "$HOME/.local/bin/$f"
+  fi
+done
+
+chmod +x "$HOME/.config/eww/launch.sh" 2>/dev/null || true
+chmod +x "$HOME/.config/eww/scripts/"*.sh 2>/dev/null || true
+
+i3-msg restart >/dev/null 2>&1 || true
+"$HOME/.config/eww/launch.sh" >/dev/null 2>&1 || true
+
+echo "Rollback complete."
+echo "Previous live config backup: $repo/rollback-backups/$ts"
+echo "Repo itself was not reset."

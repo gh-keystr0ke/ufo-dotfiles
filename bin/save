@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$HOME/dotfiles"
+msg="${*:-Save working dotfiles state}"
+
+cd "$repo"
+
+mkdir -p "$repo/config"
+mkdir -p "$repo/local/bin"
+
+rsync -a --delete \
+  --exclude "*.bak.*" \
+  --exclude "*.backup-*" \
+  --exclude "*.before-*" \
+  "$HOME/.config/i3/" "$repo/config/i3/"
+
+rsync -a --delete \
+  --exclude "*.bak.*" \
+  --exclude "*.backup-*" \
+  --exclude "*.before-*" \
+  "$HOME/.config/eww/" "$repo/config/eww/"
+
+for f in start-picom start-gxkb; do
+  if [ -e "$HOME/.local/bin/$f" ]; then
+    cp -a "$HOME/.local/bin/$f" "$repo/local/bin/$f"
+  fi
+done
+
+git add -A
+
+if git diff --cached --quiet; then
+  echo "No changes to save."
+  exit 0
+fi
+
+git commit -m "$msg"
+echo "Saved dotfiles snapshot."
