@@ -4,6 +4,9 @@
 (defpoll weather :interval "10m"
   "~/.config/eww/scripts/weather.sh")
 
+(defpoll sys-usage :interval "2s"
+  "~/.config/eww/scripts/sys-usage-json.sh")
+
 (defpoll layout :interval "1s"
   "/home/ks/.config/eww/scripts/layout.sh")
 
@@ -27,6 +30,7 @@
     (box :class "center" :hexpand true :halign "center"
       (label :text "Desktop"))
     (box :class "right" :hexpand true :halign "end" :space-evenly false :spacing 8
+      (sys-compact)
       (ai-bars)
       (label :class "layout" :text layout)
       (label :class "weather" :text weather)
@@ -129,3 +133,53 @@
   :exclusive false
   :focusable false
   (codex-popup))
+
+
+(defwidget sys-mini-bar [value width]
+  (box :class "sys-track" :hexpand false
+    (box :class {value < 50 ? "sys-fill low" : value < 80 ? "sys-fill medium" : "sys-fill high"}
+         :width {width})))
+
+(defwidget sys-compact []
+  (button :class "sys-button"
+          :onclick "~/.config/eww/scripts/sys-popup-toggle.sh"
+    (box :class "sys-compact" :orientation "h" :space-evenly false :spacing 6
+      (label :class "sys-label" :text "CPU")
+      (sys-mini-bar :value {sys-usage.cpu_pct} :width {sys-usage.cpu_px})
+      (label :class "sys-value" :text "${sys-usage.cpu_pct}%")
+      (label :class "sys-label" :text "RAM")
+      (sys-mini-bar :value {sys-usage.ram_pct} :width {sys-usage.ram_px})
+      (label :class "sys-value" :text "${sys-usage.ram_pct}%"))))
+
+(defwidget sys-popup []
+  (box :class "sys-popup" :orientation "v" :spacing 7
+    (label :class "sys-popup-title" :text "System")
+    (box :class "sys-popup-row" :orientation "h"
+      (label :text "CPU")
+      (label :text "${sys-usage.cpu_pct}%"))
+    (box :class "sys-popup-row" :orientation "h"
+      (label :text "RAM")
+      (label :text "${sys-usage.ram_used_gb} / ${sys-usage.ram_total_gb} GB (${sys-usage.ram_pct}%)"))
+    (box :class "sys-popup-row" :orientation "h"
+      (label :text "Disk")
+      (label :text "${sys-usage.disk_pct}%"))
+    (box :class "sys-popup-row" :orientation "h"
+      (label :text "Load")
+      (label :text "${sys-usage.load}"))
+    (box :class "sys-popup-row" :orientation "h"
+      (label :text "Temp")
+      (label :text "${sys-usage.temp}"))
+    (box :class "sys-popup-row" :orientation "h"
+      (label :text "Uptime")
+      (label :text "${sys-usage.uptime}"))))
+
+(defwindow sys_popup
+  :monitor 0
+  :geometry (geometry :x "-560px"
+                      :y "44px"
+                      :width "250px"
+                      :height "155px"
+                      :anchor "top right")
+  :exclusive false
+  :focusable false
+  (sys-popup))

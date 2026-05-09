@@ -124,3 +124,56 @@
   padding: 0;
   margin: 0;
 }
+
+.sys-button {
+  all: unset;
+}
+
+.sys-compact {
+  margin-right: 4px;
+}
+
+.sys-label {
+  color: #a6adc8;
+  font-size: 11px;
+}
+
+.sys-value {
+  color: #cdd6f4;
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.sys-track {
+  min-width: 72px;
+  min-height: 4px;
+  border-radius: 999px;
+  background-color: rgba(69, 71, 90, 0.9);
+}
+
+.sys-fill {
+  min-height: 4px;
+  border-radius: 999px;
+}
+
+.sys-popup {
+  background-color: rgba(30, 30, 46, 0.96);
+  color: #cdd6f4;
+  border: 1px solid #89b4fa;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.sys-popup-title {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.sys-popup-row {
+  min-width: 230px;
+}
+
+.sys-popup-row label:first-child {
+  color: #a6adc8;
+  min-width: 54px;
+}
