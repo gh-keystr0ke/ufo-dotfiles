@@ -251,3 +251,8 @@ gaps top 46
 
 # focus between tiling / floating windows
 bindsym $mod+Ctrl+space focus mode_toggle
+
+
+
+# mac-like shortcuts
+exec_always --no-startup-id /home/ks/.config/xremap/start.sh
