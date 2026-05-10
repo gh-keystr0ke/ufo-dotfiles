@@ -266,3 +266,7 @@ bindsym $mod+Shift+4 exec --no-startup-id sh -c "maim -s | xclip -selection clip
 
 # rotating wallpapers
 exec_always --no-startup-id sh -c "pkill -f "[r]otate-wallpaper.sh" 2>/dev/null; /home/ks/.config/wallpaper/rotate-wallpaper.sh 600"
+
+# mouse workspace switching
+bindsym --whole-window button6 workspace prev_on_output
+bindsym --whole-window button7 workspace next_on_output
