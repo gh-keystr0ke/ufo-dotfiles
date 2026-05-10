@@ -9,17 +9,33 @@ cd "$repo"
 mkdir -p "$repo/config"
 mkdir -p "$repo/local/bin"
 
-rsync -a --delete \
-  --exclude "*.bak.*" \
-  --exclude "*.backup-*" \
-  --exclude "*.before-*" \
-  "$HOME/.config/i3/" "$repo/config/i3/"
+sync_config_dir() {
+  local name="$1"
+  local src="$HOME/.config/$name"
+  local dst="$repo/config/$name"
 
-rsync -a --delete \
-  --exclude "*.bak.*" \
-  --exclude "*.backup-*" \
-  --exclude "*.before-*" \
-  "$HOME/.config/eww/" "$repo/config/eww/"
+  if [ -d "$src" ]; then
+    mkdir -p "$dst"
+    rsync -a --delete \
+      --exclude "*.bak.*" \
+      --exclude "*.backup-*" \
+      --exclude "*.before-*" \
+      "$src/" "$dst/"
+  fi
+}
+
+sync_config_dir i3
+sync_config_dir eww
+sync_config_dir xremap
+sync_config_dir rofi
+sync_config_dir nitrogen
+sync_config_dir wallpaper
+sync_config_dir picom
+
+if [ -d "$HOME/Pictures/backgrounds" ]; then
+  mkdir -p "$repo/Pictures/backgrounds"
+  rsync -a --delete "$HOME/Pictures/backgrounds/" "$repo/Pictures/backgrounds/"
+fi
 
 for f in start-picom start-gxkb; do
   if [ -e "$HOME/.local/bin/$f" ]; then
