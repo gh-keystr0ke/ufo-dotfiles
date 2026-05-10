@@ -222,3 +222,15 @@
 .calendar-text {
   margin: 0;
 }
+
+.ai-track {
+  min-width: 144px;
+  min-height: 4px;
+  border-radius: 999px;
+  background-color: rgba(69, 71, 90, 0.9);
+}
+
+.ai-fill {
+  min-height: 4px;
+  border-radius: 999px;
+}

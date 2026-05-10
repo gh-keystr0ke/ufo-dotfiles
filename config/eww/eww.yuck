@@ -66,10 +66,14 @@
     (box :class "bar-pair" :orientation "v" :hexpand false :spacing 3
       (box :class "ai-track" :hexpand false
         (box :class {ai-usage.claude.five == 0 ? "ai-fill empty" : ai-usage.claude.five < 50 ? "ai-fill low" : ai-usage.claude.five < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {ai-usage.claude.five_px}))
+             :width {ai-usage.claude.five_px}
+             :hexpand false
+             :halign "start"))
       (box :class "ai-track" :hexpand false
         (box :class {ai-usage.claude.seven == 0 ? "ai-fill empty" : ai-usage.claude.seven < 50 ? "ai-fill low" : ai-usage.claude.seven < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {ai-usage.claude.seven_px})))
+             :width {ai-usage.claude.seven_px}
+             :hexpand false
+             :halign "start")))
     (button :class "ai-icon-button"
         :onclick "~/.config/eww/scripts/ai-popup-toggle.sh codex"
   (image :class "ai-icon"
@@ -79,10 +83,14 @@
     (box :class "bar-pair" :orientation "v" :hexpand false :spacing 3
       (box :class "ai-track" :hexpand false
         (box :class {ai-usage.codex.five == 0 ? "ai-fill empty" : ai-usage.codex.five < 50 ? "ai-fill low" : ai-usage.codex.five < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {ai-usage.codex.five_px}))
+             :width {ai-usage.codex.five_px}
+             :hexpand false
+             :halign "start"))
       (box :class "ai-track" :hexpand false
         (box :class {ai-usage.codex.seven == 0 ? "ai-fill empty" : ai-usage.codex.seven < 50 ? "ai-fill low" : ai-usage.codex.seven < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {ai-usage.codex.seven_px})))))
+             :width {ai-usage.codex.seven_px}
+             :hexpand false
+             :halign "start")))))
 
 
 

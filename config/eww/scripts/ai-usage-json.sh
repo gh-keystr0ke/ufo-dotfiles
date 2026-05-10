@@ -14,7 +14,7 @@ px() {
     if (p > 100) p = 100;
 
     if (p == 0) {
-      printf "4";
+      printf "144";
     } else {
       printf "%d", p * 1.44;
     }
