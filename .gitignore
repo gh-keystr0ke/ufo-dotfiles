@@ -1,4 +1,4 @@
-rollback-backups/
 *.bak.*
 *.backup-*
-*.before-*
+config/i3/config.backup-eww
+rollback-backups/
