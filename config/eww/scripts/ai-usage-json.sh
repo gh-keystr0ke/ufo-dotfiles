@@ -10,15 +10,20 @@ x7="$(echo "$codex" | awk '{print $2+0}')"
 
 px() {
   awk -v p="$1" 'BEGIN {
-    if (p < 0) p = 0;
-    if (p > 100) p = 100;
+if (p < 0) p = 0;
+if (p > 100) p = 100;
 
-    if (p == 0) {
-      printf "144";
-    } else {
-      printf "%d", p * 1.44;
-    }
-  }'
+# Track width is 144px.
+# 0% means empty/available, so show full green bar.
+# Non-zero tiny values get at least 8px, otherwise rounded bars look broken.
+if (p == 0) {
+printf "144";
+} else {
+w = int(p * 1.44);
+if (w < 8) w = 8;
+printf "%d", w;
+}
+}'
 }
 
 result="$(jq -nc \

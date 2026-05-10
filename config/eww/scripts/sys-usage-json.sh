@@ -43,12 +43,18 @@ if command -v sensors >/dev/null 2>&1; then
 fi
 
 px() {
-  awk -v p="$1" "BEGIN {
-    if (p < 0) p = 0;
-    if (p > 100) p = 100;
-    if (p == 0) printf \"4\";
-    else printf \"%d\", p * 0.72;
-  }"
+  awk -v p="$1" 'BEGIN {
+if (p < 0) p = 0;
+if (p > 100) p = 100;
+
+if (p == 0) {
+printf "0";
+} else {
+w = int(p * 0.68);
+if (w < 8) w = 8;
+printf "%d", w;
+}
+}'
 }
 
 jq -nc \

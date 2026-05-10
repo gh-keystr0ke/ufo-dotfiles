@@ -149,20 +149,20 @@
 
 
 (defwidget sys-mini-bar [value width]
-  (box :class "sys-track" :hexpand false
-    (box :class {value < 50 ? "sys-fill low" : value < 80 ? "sys-fill medium" : "sys-fill high"}
-         :width {width})))
+  (box :class "sys-row" :orientation "h" :space-evenly false :spacing 5
+    (label :class "sys-mini-label" :text {value == sys-usage.cpu_pct ? "CPU" : "RAM"})
+    (box :class "sys-track" :hexpand false
+      (box :class {value < 50 ? "sys-fill low" : value < 80 ? "sys-fill medium" : "sys-fill high"}
+           :width {width}
+           :hexpand false
+           :halign "start"))))
 
 (defwidget sys-compact []
   (button :class "sys-button"
           :onclick "~/.config/eww/scripts/sys-popup-toggle.sh"
-    (box :class "sys-compact" :orientation "h" :space-evenly false :spacing 6
-      (label :class "sys-label" :text "CPU")
+    (box :class "sys-stack" :orientation "v" :space-evenly false :spacing 3
       (sys-mini-bar :value {sys-usage.cpu_pct} :width {sys-usage.cpu_px})
-      (label :class "sys-value" :text "${sys-usage.cpu_pct}%")
-      (label :class "sys-label" :text "RAM")
-      (sys-mini-bar :value {sys-usage.ram_pct} :width {sys-usage.ram_px})
-      (label :class "sys-value" :text "${sys-usage.ram_pct}%"))))
+      (sys-mini-bar :value {sys-usage.ram_pct} :width {sys-usage.ram_px}))))
 
 (defwidget sys-popup []
   (box :class "sys-popup" :orientation "v" :spacing 7
