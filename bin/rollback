@@ -36,6 +36,11 @@ if [ -d "$tmp/config/xremap" ]; then
   cp -a "$tmp/config/xremap" "$HOME/.config/xremap"
 fi
 
+rm -rf "$HOME/.config/rofi"
+if [ -d "$tmp/config/rofi" ]; then
+  cp -a "$tmp/config/rofi" "$HOME/.config/rofi"
+fi
+
 for f in start-picom start-gxkb; do
   if [ -e "$tmp/local/bin/$f" ]; then
     cp -a "$tmp/local/bin/$f" "$HOME/.local/bin/$f"
