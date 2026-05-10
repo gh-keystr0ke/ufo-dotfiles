@@ -1,0 +1,114 @@
+* {
+  bg:       rgba(30, 30, 46, 0.96);
+  bg2:      rgba(49, 50, 68, 0.92);
+  bg3:      rgba(69, 71, 90, 0.70);
+  fg:       #cdd6f4;
+  muted:    #a6adc8;
+  accent:   #89b4fa;
+  urgent:   #f38ba8;
+
+  font: "JetBrains Mono 11";
+
+  background-color: transparent;
+  text-color: @fg;
+}
+
+window {
+  width: 760px;
+  border: 1px;
+  border-color: @accent;
+  border-radius: 18px;
+  background-color: @bg;
+  padding: 18px;
+}
+
+mainbox {
+  background-color: transparent;
+  spacing: 12px;
+  children: [ inputbar, listview ];
+}
+
+inputbar {
+  background-color: @bg2;
+  border-radius: 999px;
+  padding: 10px 14px;
+  spacing: 10px;
+}
+
+prompt {
+  background-color: transparent;
+  text-color: @accent;
+  font: "JetBrains Mono Bold 11";
+}
+
+entry {
+  background-color: transparent;
+  text-color: @fg;
+  placeholder: "Search apps...";
+  placeholder-color: @muted;
+}
+
+listview {
+  background-color: transparent;
+  lines: 9;
+  columns: 1;
+  fixed-height: true;
+  dynamic: true;
+  scrollbar: false;
+  spacing: 6px;
+}
+
+element {
+  background-color: transparent;
+  text-color: @fg;
+  border-radius: 12px;
+  padding: 9px 12px;
+  spacing: 12px;
+}
+
+element normal.normal,
+element normal.active,
+element normal.urgent {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element alternate.normal,
+element alternate.active,
+element alternate.urgent {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element selected.normal,
+element selected.active {
+  background-color: rgba(137, 180, 250, 0.24);
+  text-color: @fg;
+}
+
+element selected.urgent {
+  background-color: rgba(243, 139, 168, 0.24);
+  text-color: @fg;
+}
+
+element-icon {
+  background-color: transparent;
+  size: 24px;
+}
+
+element-text {
+  background-color: transparent;
+  text-color: inherit;
+  vertical-align: 0.5;
+}
+
+message {
+  background-color: @bg2;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+textbox {
+  background-color: transparent;
+  text-color: @fg;
+}
