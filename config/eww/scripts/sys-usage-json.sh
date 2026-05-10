@@ -50,7 +50,7 @@ if (p > 100) p = 100;
 if (p == 0) {
 printf "0";
 } else {
-w = int(p * 0.68);
+w = int(p * 1.00);
 if (w < 8) w = 8;
 printf "%d", w;
 }
