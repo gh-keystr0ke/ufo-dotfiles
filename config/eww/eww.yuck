@@ -35,7 +35,9 @@
     (box :class "right" :hexpand true :halign "end" :space-evenly false :spacing 8
       (sys-compact)
       (ai-bars)
-      (label :class "layout" :text layout)
+      (button :class "layout-button"
+              :onclick "~/.config/eww/scripts/toggle-layout.sh"
+        (label :class "layout" :text layout))
       (label :class "weather" :text weather)
       (button :class "time-button"
               :onclick "~/.config/eww/scripts/calendar-popup-toggle.sh"

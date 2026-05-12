@@ -41,11 +41,19 @@
   margin-right: 10px;
 }
 
+.layout-button {
+  all: unset;
+}
+
 .layout {
   color: #1e1e2e;
   background-color: #a6e3a1;
   border-radius: 999px;
   padding: 2px 8px;
+}
+
+.layout-button:hover .layout {
+  background-color: #94d3a2;
 }
 
 .ai-bars {
