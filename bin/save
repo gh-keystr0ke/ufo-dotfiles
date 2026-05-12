@@ -43,7 +43,7 @@ for f in start-picom start-gxkb; do
   fi
 done
 
-git add -A
+git add config local Pictures bin
 
 if git diff --cached --quiet; then
   echo "No changes to save."
