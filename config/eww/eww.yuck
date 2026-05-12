@@ -8,6 +8,7 @@
   "~/.config/eww/scripts/weather.sh")
 
 (defpoll sys-usage :interval "2s"
+                   :initial "{\"cpu_pct\":0,\"ram_pct\":0,\"disk_pct\":0,\"cpu_px\":0,\"ram_px\":0,\"ram_used_gb\":\"0\",\"ram_total_gb\":\"0\",\"load\":\"-\",\"uptime\":\"-\",\"temp\":\"-\"}"
   "~/.config/eww/scripts/sys-usage-json.sh")
 
 (defpoll layout :interval "1s"
@@ -55,6 +56,7 @@
   (bar))
 
 (defpoll ai-usage :interval "5m"
+                  :initial "{\"claude\":{\"five\":0,\"seven\":0,\"five_px\":144,\"seven_px\":144},\"codex\":{\"five\":0,\"seven\":0,\"five_px\":144,\"seven_px\":144}}"
   "~/.config/eww/scripts/ai-usage-json.sh")
 
 (defwidget ai-bars []
