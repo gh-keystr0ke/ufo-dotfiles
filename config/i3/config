@@ -213,10 +213,12 @@ exec_always --no-startup-id ~/.local/bin/start-gxkb
 default_border pixel 2
 default_floating_border pixel 2
 hide_edge_borders smart
+smart_borders on
 
 # Gaps
-gaps inner 8
-gaps outer 4
+gaps inner 12
+gaps outer 8
+gaps top 46
 smart_gaps off
 
 # Window colors
@@ -234,22 +236,7 @@ exec_always --no-startup-id ~/.local/bin/start-picom
 bindsym $mod+Ctrl+Left workspace prev
 bindsym $mod+Ctrl+Right workspace next
 
-# Visual gaps
-gaps inner 12
-gaps outer 6
-smart_gaps off
-smart_borders on
-
-# Borders
-default_border pixel 2
-default_floating_border pixel 2
-hide_edge_borders smart
-
 exec_always --no-startup-id ~/.config/eww/launch.sh
-
-gaps inner 12
-gaps outer 8
-gaps top 46
 
 # focus between tiling / floating windows
 bindsym $mod+Ctrl+space focus mode_toggle
