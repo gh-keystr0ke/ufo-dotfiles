@@ -141,7 +141,9 @@ bindsym $mod+0 workspace number $ws10
 bindsym $mod+Shift+1 move container to workspace number $ws1
 bindsym $mod+Shift+2 move container to workspace number $ws2
 bindsym $mod+Shift+3 move container to workspace number $ws3
-bindsym $mod+Shift+4 move container to workspace number $ws4
+# bindsym $mod+Shift+4 move container to workspace number $ws4
+# workaround: conflict with screenshot shortcut
+bindsym $mod+Ctrl+Shift+4 move container to workspace number $ws4
 bindsym $mod+Shift+5 move container to workspace number $ws5
 bindsym $mod+Shift+6 move container to workspace number $ws6
 bindsym $mod+Shift+7 move container to workspace number $ws7
@@ -258,6 +260,7 @@ bindsym $mod+Ctrl+space focus mode_toggle
 exec_always --no-startup-id /home/ks/.config/xremap/start.sh
 
 # screenshots
+bindsym $mod+Shift+4 exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
 bindsym Print exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
 bindsym Shift+Print exec --no-startup-id sh -c "maim | xclip -selection clipboard -t image/png"
 bindsym Ctrl+Print exec --no-startup-id sh -c "maim -s ~/Pictures/Screenshots/screenshot-$(date +%F-%H%M%S).png"
