@@ -225,7 +225,7 @@ bindsym $mod+Ctrl+space focus mode_toggle
 
 
 # mac-like shortcuts
-exec_always --no-startup-id /home/ks/.config/xremap/start.sh
+exec_always --no-startup-id ~/.config/xremap/start.sh
 
 # screenshots
 bindsym $mod+Shift+4 exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
@@ -235,11 +235,11 @@ bindsym Ctrl+Print exec --no-startup-id sh -c "maim -s ~/Pictures/Screenshots/sc
 bindsym $mod+Shift+s exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
 
 # rotating wallpapers
-exec_always --no-startup-id sh -c "pkill -f "[r]otate-wallpaper.sh" 2>/dev/null; /home/ks/.config/wallpaper/rotate-wallpaper.sh 600"
+exec_always --no-startup-id sh -c 'pkill -f "[r]otate-wallpaper.sh" 2>/dev/null; "$HOME/.config/wallpaper/rotate-wallpaper.sh" 600'
 
 # mouse workspace switching
 bindsym --whole-window button6 workspace prev_on_output
 bindsym --whole-window button7 workspace next_on_output
 
 # monitor refresh rate
-exec_always --no-startup-id xrandr --output DP-0 --mode 3440x1440 --rate 144.00
+exec_always --no-startup-id sh -c 'xrandr | grep -q "^DP-0 connected" && xrandr --output DP-0 --mode 3440x1440 --rate 144.00 || true'

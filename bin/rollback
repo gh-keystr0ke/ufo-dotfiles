@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="$HOME/dotfiles"
+resolve_repo() {
+  if [ -n "${DOTFILES_REPO:-}" ]; then
+    printf '%s\n' "$DOTFILES_REPO"
+    return
+  fi
+
+  local script_dir
+  script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+  git -C "$script_dir" rev-parse --show-toplevel 2>/dev/null || \
+    (cd -- "$script_dir/.." && pwd -P)
+}
+
+repo="$(resolve_repo)"
 target="${1:-HEAD}"
 ts="$(date +%F-%H%M%S)"
 tmp="$(mktemp -d)"
+config_dirs=(i3 eww xremap rofi nitrogen wallpaper picom)
+local_bin_files=(start-picom start-gxkb)
 
 cleanup() {
   rm -rf "$tmp"
@@ -18,13 +32,15 @@ echo "Rolling back live configs from git target: $target"
 backup_dir="$repo/rollback-backups/$ts"
 mkdir -p "$backup_dir"
 
-config_dirs=(i3 eww xremap rofi nitrogen wallpaper picom)
-
 for name in "${config_dirs[@]}"; do
   if [ -d "$HOME/.config/$name" ]; then
     cp -a "$HOME/.config/$name" "$backup_dir/$name"
   fi
 done
+
+if [ -d "$HOME/.config/fish" ]; then
+  cp -a "$HOME/.config/fish" "$backup_dir/fish"
+fi
 
 if [ -d "$HOME/Pictures/backgrounds" ]; then
   cp -a "$HOME/Pictures/backgrounds" "$backup_dir/backgrounds"
@@ -42,13 +58,18 @@ for name in "${config_dirs[@]}"; do
   fi
 done
 
+if [ -d "$tmp/config/fish" ]; then
+  mkdir -p "$HOME/.config/fish"
+  cp -a "$tmp/config/fish/." "$HOME/.config/fish/"
+fi
+
 if [ -d "$tmp/Pictures/backgrounds" ]; then
   mkdir -p "$HOME/Pictures"
   rm -rf "$HOME/Pictures/backgrounds"
   cp -a "$tmp/Pictures/backgrounds" "$HOME/Pictures/backgrounds"
 fi
 
-for f in start-picom start-gxkb; do
+for f in "${local_bin_files[@]}"; do
   if [ -e "$tmp/local/bin/$f" ]; then
     cp -a "$tmp/local/bin/$f" "$HOME/.local/bin/$f"
     chmod +x "$HOME/.local/bin/$f"

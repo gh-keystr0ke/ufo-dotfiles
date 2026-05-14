@@ -1,8 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="$HOME/dotfiles"
+resolve_repo() {
+  if [ -n "${DOTFILES_REPO:-}" ]; then
+    printf '%s\n' "$DOTFILES_REPO"
+    return
+  fi
+
+  local script_dir
+  script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+  git -C "$script_dir" rev-parse --show-toplevel 2>/dev/null || \
+    (cd -- "$script_dir/.." && pwd -P)
+}
+
+repo="$(resolve_repo)"
 msg="${*:-Save working dotfiles state}"
+config_dirs=(i3 eww xremap rofi nitrogen wallpaper picom)
+local_bin_files=(start-picom start-gxkb)
 
 cd "$repo"
 
@@ -24,20 +38,38 @@ sync_config_dir() {
   fi
 }
 
-sync_config_dir i3
-sync_config_dir eww
-sync_config_dir xremap
-sync_config_dir rofi
-sync_config_dir nitrogen
-sync_config_dir wallpaper
-sync_config_dir picom
+sync_fish_config() {
+  local src="$HOME/.config/fish"
+  local dst="$repo/config/fish"
+
+  if [ -d "$src" ]; then
+    mkdir -p "$dst"
+    rsync -a --delete \
+      --exclude "fish_variables" \
+      --exclude "fish_history" \
+      --exclude "conf.d/fish_frozen_*.fish" \
+      --exclude "conf.d/nvm.fish" \
+      --exclude "functions/_nvm_*.fish" \
+      --exclude "functions/fisher.fish" \
+      --exclude "functions/nvm.fish" \
+      --exclude "completions/fisher.fish" \
+      --exclude "completions/nvm.fish" \
+      "$src/" "$dst/"
+  fi
+}
+
+for name in "${config_dirs[@]}"; do
+  sync_config_dir "$name"
+done
+
+sync_fish_config
 
 if [ -d "$HOME/Pictures/backgrounds" ]; then
   mkdir -p "$repo/Pictures/backgrounds"
   rsync -a --delete "$HOME/Pictures/backgrounds/" "$repo/Pictures/backgrounds/"
 fi
 
-for f in start-picom start-gxkb; do
+for f in "${local_bin_files[@]}"; do
   if [ -e "$HOME/.local/bin/$f" ]; then
     cp -a "$HOME/.local/bin/$f" "$repo/local/bin/$f"
   fi

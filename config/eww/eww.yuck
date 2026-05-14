@@ -12,7 +12,7 @@
   "~/.config/eww/scripts/sys-usage-json.sh")
 
 (defpoll layout :interval "1s"
-  "/home/ks/.config/eww/scripts/layout.sh")
+  "~/.config/eww/scripts/layout.sh")
 
 (deflisten workspaces-json :initial "[]"
   "~/.config/eww/scripts/workspaces-listen.sh")

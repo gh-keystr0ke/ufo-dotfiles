@@ -2,4 +2,11 @@
 
 sleep 3
 pkill gxkb 2>/dev/null
-/bin/gxkb
+
+gxkb_bin="$(command -v gxkb || true)"
+if [ -z "$gxkb_bin" ]; then
+  echo "start-gxkb: gxkb not found in PATH" >&2
+  exit 127
+fi
+
+exec "$gxkb_bin"
