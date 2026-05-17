@@ -232,8 +232,8 @@ bindsym Shift+Print exec --no-startup-id sh -c "maim | xclip -selection clipboar
 bindsym Ctrl+Print exec --no-startup-id sh -c "maim -s ~/Pictures/Screenshots/screenshot-$(date +%F-%H%M%S).png"
 bindsym $mod+Shift+s exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
 
-# rotating wallpapers
-exec_always --no-startup-id sh -c 'pkill -f "[r]otate-wallpaper.sh" 2>/dev/null; "$HOME/.config/wallpaper/rotate-wallpaper.sh" 600'
+# per-workspace wallpapers
+exec_always --no-startup-id "$HOME/.config/wallpaper/per-workspace.sh"
 
 # mouse workspace switching
 bindsym --whole-window button6 workspace prev_on_output
