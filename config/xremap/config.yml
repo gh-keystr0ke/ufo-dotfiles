@@ -7,6 +7,8 @@ keymap:
       Super-c: Ctrl-Shift-c
       Super-v: Ctrl-Shift-v
       Super-f: Ctrl-f
+      Super-Shift-left: Shift-home
+      Super-Shift-right: Shift-end
 
   - name: mac-like-common
     application:
@@ -22,3 +24,5 @@ keymap:
       Super-a: Ctrl-a
       Super-q: Ctrl-q
       Super-f: Ctrl-f
+      Super-Shift-left: Shift-home
+      Super-Shift-right: Shift-end
