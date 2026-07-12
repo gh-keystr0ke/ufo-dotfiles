@@ -7,3 +7,6 @@ border-radius=8
 padding=12
 default-timeout=5000
 anchor=top-right
+
+[mode=dnd]
+invisible=1
