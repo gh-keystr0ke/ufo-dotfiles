@@ -1,0 +1,17 @@
+[Unit]
+Description=xremap for NuPhy Air75 V3
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/xremap --watch=config,device --device /dev/input/by-id/usb-NuPhy_Air75_V3_NuPhy_Keybord_0720-event-kbd --output-device-name "xremap-nuphy" %h/.config/xremap/config.yml
+Restart=on-failure
+RestartSec=2
+StandardOutput=append:%h/.cache/xremap.log
+StandardError=append:%h/.cache/xremap.log
+
+[Install]
+WantedBy=graphical-session.target

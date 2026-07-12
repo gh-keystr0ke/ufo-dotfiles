@@ -125,34 +125,6 @@ hl.bind(mainMod .. " + E", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + W", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.group.next())
 
--- Native Wayland replacement for the X11-only xremap profile.
-local function mac_shortcut(key, target_key, shifted)
-    hl.bind(mainMod .. (shifted and " + SHIFT + " or " + ") .. key, function()
-        local window = hl.get_active_window()
-        local class = window and string.lower(window.class or "") or ""
-        local mods = "CTRL"
-        if (key == "C" or key == "V") and string.find(class, "wezterm", 1, true) then
-            mods = "CTRL + SHIFT"
-        elseif shifted then
-            mods = "CTRL + SHIFT"
-        end
-        hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = target_key }))
-    end)
-end
-
-mac_shortcut("C", "C", false)
-mac_shortcut("V", "V", false)
-mac_shortcut("X", "X", false)
-mac_shortcut("Z", "Z", false)
-mac_shortcut("Z", "Z", true)
-mac_shortcut("S", "S", false)
-mac_shortcut("A", "A", false)
-mac_shortcut("Q", "Q", false)
-mac_shortcut("F", "F", false)
-
-hl.bind(mainMod .. " + SHIFT + left", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Home" }))
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.send_shortcut({ mods = "SHIFT", key = "End" }))
-
 for i = 1, 10 do
     local key = i % 10
     hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))

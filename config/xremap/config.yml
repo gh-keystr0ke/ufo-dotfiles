@@ -1,28 +1,32 @@
 keymap:
-  - name: wezterm
+  - name: wezterm-minimal-mac-test
     application:
       only:
-        - "org.wezfurlong.wezterm.org.wezfurlong.wezterm"
+        - "org.wezfurlong.wezterm"
     remap:
       Super-c: Ctrl-Shift-c
       Super-v: Ctrl-Shift-v
       Super-f: Ctrl-f
-      Super-Shift-left: Shift-home
-      Super-Shift-right: Shift-end
+      Super-a: Ctrl-a
+      Super-x: Ctrl-x
+      Super-w: Ctrl-Shift-w
+      Super-s: Ctrl-s
+      Super-z: Ctrl-z
+      Super-Shift-z: Ctrl-Shift-z
+      Super-q: Alt-F4
 
-  - name: mac-like-common
+  - name: common-minimal-mac-test
     application:
       not:
-        - "org.wezfurlong.wezterm.org.wezfurlong.wezterm"
+        - "org.wezfurlong.wezterm"
     remap:
       Super-c: Ctrl-c
       Super-v: Ctrl-v
+      Super-f: Ctrl-f
+      Super-a: Ctrl-a
       Super-x: Ctrl-x
+      Super-w: Ctrl-w
+      Super-s: Ctrl-s
       Super-z: Ctrl-z
       Super-Shift-z: Ctrl-Shift-z
-      Super-s: Ctrl-s
-      Super-a: Ctrl-a
-      Super-q: Ctrl-q
-      Super-f: Ctrl-f
-      Super-Shift-left: Shift-home
-      Super-Shift-right: Shift-end
+      Super-q: Alt-F4
