@@ -11,7 +11,7 @@
   "modules-right": ["cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
 
   "custom/launcher": {
-    "format": "◇ Apps",
+    "format": "λ",
     "tooltip": true,
     "tooltip-format": "Open application launcher",
     "on-click": "fuzzel"
