@@ -26,6 +26,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("mako")
+    hl.exec_cmd("~/.config/xremap/start.sh")
 end)
 
 -- Keep the wallpaper tied to the active workspace without an i3 IPC watcher.
@@ -155,8 +156,8 @@ hl.define_submap("resize", function()
     hl.bind(mainMod .. " + R", hl.dsp.submap("reset"))
 end)
 
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind("mouse_right", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind("mouse_left", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 

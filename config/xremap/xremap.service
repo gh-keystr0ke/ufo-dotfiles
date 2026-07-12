@@ -7,7 +7,7 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/xremap --watch=config,device --device /dev/input/by-id/usb-NuPhy_Air75_V3_NuPhy_Keybord_0720-event-kbd --output-device-name "xremap-nuphy" %h/.config/xremap/config.yml
+ExecStart=/usr/bin/xremap --watch=config,device --mouse --device /dev/input/by-id/usb-NuPhy_Air75_V3_NuPhy_Keybord_0720-event-kbd --device /dev/input/by-id/usb-Logitech_G502_HERO_Gaming_Mouse_208B39DC5241-event-mouse --output-device-name "xremap-nuphy" %h/.config/xremap/config.yml
 Restart=on-failure
 RestartSec=2
 StandardOutput=append:%h/.cache/xremap.log

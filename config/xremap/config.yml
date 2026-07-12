@@ -14,6 +14,17 @@ keymap:
       Super-z: Ctrl-z
       Super-Shift-z: Ctrl-Shift-z
       Super-q: Alt-F4
+      Super-Enter: Ctrl-Enter
+      BTN_SIDE: Alt-Left
+      BTN_EXTRA: Alt-Right
+      Super-Left: Home
+      Super-Right: End
+      Super-Up: Ctrl-Home
+      Super-Down: Ctrl-End
+      Super-Shift-Left: Shift-Home
+      Super-Shift-Right: Shift-End
+      Super-Shift-Up: Ctrl-Shift-Home
+      Super-Shift-Down: Ctrl-Shift-End
 
   - name: common-minimal-mac-test
     application:
@@ -30,3 +41,14 @@ keymap:
       Super-z: Ctrl-z
       Super-Shift-z: Ctrl-Shift-z
       Super-q: Alt-F4
+      Super-Enter: Ctrl-Enter
+      BTN_SIDE: Alt-Left
+      BTN_EXTRA: Alt-Right
+      Super-Left: Home
+      Super-Right: End
+      Super-Up: Ctrl-Home
+      Super-Down: Ctrl-End
+      Super-Shift-Left: Shift-Home
+      Super-Shift-Right: Shift-End
+      Super-Shift-Up: Ctrl-Shift-Home
+      Super-Shift-Down: Ctrl-Shift-End
