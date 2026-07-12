@@ -10,7 +10,7 @@ hl.monitor({
 local terminal = "wezterm"
 local fileManager = "thunar"
 local menu = "fuzzel"
-local mainMod = "SUPER"
+local mainMod = "ALT"
 local scripts = "~/.config/hypr/scripts"
 
 hl.env("XCURSOR_SIZE", "24")
@@ -101,16 +101,17 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
 
--- Match the original i3 muscle memory. Super+F and Super+Q stay available
--- for the mac-like xremap layer.
+-- i3-style vim direction letters (kept from when mainMod was Super, where
+-- F/Q were reserved by the Cmd xremap layer).
+-- Left/Right arrow variants are intentionally omitted: xremap claims
+-- Alt-Left/Alt-Right for word navigation before Hyprland ever sees them.
+-- J/semicolon already cover left/right focus.
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + semicolon", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "left" }))
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "down" }))
@@ -129,18 +130,13 @@ hl.bind(mainMod .. " + CTRL + W", hl.dsp.group.next())
 for i = 1, 10 do
     local key = i % 10
     hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    if i == 4 then
-        -- Super+Shift+4 is emitted by the custom MacBook screenshot key.
-        hl.bind(mainMod .. " + CTRL + SHIFT + 4", hl.dsp.window.move({ workspace = 4 }))
-    else
-        hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
-    end
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
 hl.bind(mainMod .. " + CTRL + left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + right", hl.dsp.focus({ workspace = "r+1" }))
 
--- i3-style resize mode. Escape, Return or Super+R returns to normal mode.
+-- i3-style resize mode. Escape, Return or mainMod+R returns to normal mode.
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
     hl.bind("J", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true })
@@ -161,11 +157,13 @@ hl.bind("mouse_left", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
+-- Screenshot binds stay on the literal SUPER key regardless of mainMod:
+-- the hardware screenshot button emits SUPER + SHIFT + 4 directly.
 hl.bind("Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"))
-hl.bind(mainMod .. " + SHIFT + 4", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"))
+hl.bind("SUPER + SHIFT + 4", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh fullscreen"))
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh window"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"))
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-waybar.sh"))
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

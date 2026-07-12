@@ -25,6 +25,8 @@ keymap:
       Super-Shift-Right: Shift-End
       Super-Shift-Up: Ctrl-Shift-Home
       Super-Shift-Down: Ctrl-Shift-End
+      Alt-Left: Ctrl-Left
+      Alt-Right: Ctrl-Right
 
   - name: common-minimal-mac-test
     application:
@@ -52,3 +54,5 @@ keymap:
       Super-Shift-Right: Shift-End
       Super-Shift-Up: Ctrl-Shift-Home
       Super-Shift-Down: Ctrl-Shift-End
+      Alt-Left: Ctrl-Left
+      Alt-Right: Ctrl-Right
