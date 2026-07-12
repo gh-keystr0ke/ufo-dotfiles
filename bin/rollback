@@ -14,11 +14,50 @@ resolve_repo() {
 }
 
 repo="$(resolve_repo)"
+
+detect_profile() {
+  local desktop="${XDG_CURRENT_DESKTOP:-} ${XDG_SESSION_DESKTOP:-} ${DESKTOP_SESSION:-}"
+  if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [[ "${desktop,,}" == *hyprland* ]]; then
+    printf '%s\n' hyprland
+  elif [ -n "${I3SOCK:-}" ] || [[ "${desktop,,}" == *i3* ]]; then
+    printf '%s\n' i3
+  else
+    printf '%s\n' all
+  fi
+}
+
+usage() {
+  echo "usage: dotrollback [--profile i3|hyprland|all] [git-target]" >&2
+}
+
+profile=""
+if [ "${1:-}" = "--profile" ]; then
+  [ "$#" -ge 2 ] || { usage; exit 2; }
+  profile="$2"
+  shift 2
+fi
+case "${profile:=$(detect_profile)}" in
+  i3|hyprland|all) ;;
+  *) usage; exit 2 ;;
+esac
+
 target="${1:-HEAD}"
 ts="$(date +%F-%H%M%S)"
 tmp="$(mktemp -d)"
-config_dirs=(i3 eww xremap rofi nitrogen wallpaper picom)
-local_bin_files=(start-picom start-gxkb)
+common_config_dirs=(fish xremap rofi)
+i3_config_dirs=(i3 eww nitrogen wallpaper picom)
+hyprland_config_dirs=(hypr waybar mako fuzzel)
+i3_local_bin_files=(start-picom start-gxkb)
+
+config_dirs=("${common_config_dirs[@]}")
+local_bin_files=()
+if [ "$profile" = i3 ] || [ "$profile" = all ]; then
+  config_dirs+=("${i3_config_dirs[@]}")
+  local_bin_files+=("${i3_local_bin_files[@]}")
+fi
+if [ "$profile" = hyprland ] || [ "$profile" = all ]; then
+  config_dirs+=("${hyprland_config_dirs[@]}")
+fi
 
 cleanup() {
   rm -rf "$tmp"
@@ -27,7 +66,7 @@ trap cleanup EXIT
 
 cd "$repo"
 
-echo "Rolling back live configs from git target: $target"
+echo "Rolling back $profile live configs from git target: $target"
 
 backup_dir="$repo/rollback-backups/$ts"
 mkdir -p "$backup_dir"
@@ -81,9 +120,18 @@ chmod +x "$HOME/.config/eww/scripts/"*.sh 2>/dev/null || true
 chmod +x "$HOME/.config/wallpaper/"*.sh 2>/dev/null || true
 chmod +x "$HOME/.config/xremap/"*.sh 2>/dev/null || true
 
-i3-msg restart >/dev/null 2>&1 || true
-"$HOME/.config/eww/launch.sh" >/dev/null 2>&1 || true
+if [ "$profile" = i3 ] || [ "$profile" = all ]; then
+  i3-msg restart >/dev/null 2>&1 || true
+fi
+if [ "$profile" = hyprland ] || [ "$profile" = all ]; then
+  hyprctl reload >/dev/null 2>&1 || true
+  pkill -SIGUSR2 waybar >/dev/null 2>&1 || true
+  makoctl reload >/dev/null 2>&1 || true
+fi
+if { [ "$profile" = i3 ] || [ "$profile" = all ]; } && [ -n "${DISPLAY:-}" ]; then
+  "$HOME/.config/eww/launch.sh" >/dev/null 2>&1 || true
+fi
 
-echo "Rollback complete."
+echo "$profile rollback complete."
 echo "Previous live config backup: $backup_dir"
 echo "Repo itself was not reset."

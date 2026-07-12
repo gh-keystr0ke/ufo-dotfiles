@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This mapping is intentionally X11/i3-only. Hyprland uses its own input
+# configuration and must never inherit this xremap process.
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  exit 0
+fi
+
+if ! i3-msg -t get_version >/dev/null 2>&1; then
+  echo "xremap start: no active i3 session; not starting" >&2
+  exit 0
+fi
+
 mkdir -p "$HOME/.cache"
 
 pkill -f "[x]remap .*config.yml" 2>/dev/null || true

@@ -1,0 +1,88 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "JetBrains Mono", "Noto Sans", sans-serif;
+  font-size: 12px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(30, 30, 46, 0.90);
+  color: #cdd6f4;
+  border: 1px solid rgba(137, 180, 250, 0.75);
+  border-radius: 14px;
+}
+
+#workspaces button {
+  min-width: 24px;
+  margin: 5px 2px;
+  padding: 0 7px;
+  color: #a6adc8;
+  background: rgba(69, 71, 90, 0.55);
+  border-radius: 999px;
+  transition: all 150ms ease;
+}
+
+#workspaces button.active {
+  min-width: 38px;
+  background: #89b4fa;
+  color: #1e1e2e;
+}
+
+#workspaces button.urgent {
+  background: #f38ba8;
+  color: #1e1e2e;
+}
+
+#workspaces button:hover {
+  background: rgba(137, 180, 250, 0.35);
+}
+
+#window,
+#clock,
+#cpu,
+#memory,
+#network,
+#pulseaudio,
+#language,
+#tray {
+  margin: 5px 0;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: rgba(49, 50, 68, 0.65);
+}
+
+#custom-launcher {
+  margin: 5px 2px 5px 7px;
+  padding: 0 10px;
+  color: #89b4fa;
+  background: rgba(137, 180, 250, 0.14);
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+#submap {
+  margin: 5px 3px;
+  padding: 0 10px;
+  color: #1e1e2e;
+  background: #f9e2af;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+#language {
+  color: #1e1e2e;
+  background: #a6e3a1;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+#clock {
+  color: #eceff4;
+  font-weight: bold;
+}
+
+#network.disconnected,
+#pulseaudio.muted {
+  color: #f38ba8;
+}

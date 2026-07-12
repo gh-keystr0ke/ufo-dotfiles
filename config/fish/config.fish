@@ -49,7 +49,7 @@ function __dotfiles_repo
         return 0
     end
 
-    for candidate in "$HOME/dotfiles" "$HOME/.dotfiles"
+    for candidate in "$HOME/dotfiles" "$HOME/.dotfiles" "$HOME/backup/dotfiles"
         if test -x "$candidate/bin/save"; and test -x "$candidate/bin/rollback"
             echo $candidate
             return 0

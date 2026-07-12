@@ -14,9 +14,38 @@ resolve_repo() {
 }
 
 repo="$(resolve_repo)"
-msg="${*:-Save working dotfiles state}"
-config_dirs=(i3 eww xremap rofi nitrogen wallpaper picom)
-local_bin_files=(start-picom start-gxkb)
+
+detect_profile() {
+  local desktop="${XDG_CURRENT_DESKTOP:-} ${XDG_SESSION_DESKTOP:-} ${DESKTOP_SESSION:-}"
+  if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [[ "${desktop,,}" == *hyprland* ]]; then
+    printf '%s\n' hyprland
+  elif [ -n "${I3SOCK:-}" ] || [[ "${desktop,,}" == *i3* ]]; then
+    printf '%s\n' i3
+  else
+    printf '%s\n' all
+  fi
+}
+
+usage() {
+  echo "usage: dotsave [--profile i3|hyprland|all] [commit message]" >&2
+}
+
+profile=""
+if [ "${1:-}" = "--profile" ]; then
+  [ "$#" -ge 2 ] || { usage; exit 2; }
+  profile="$2"
+  shift 2
+fi
+case "${profile:=$(detect_profile)}" in
+  i3|hyprland|all) ;;
+  *) usage; exit 2 ;;
+esac
+
+msg="${*:-Save ${profile} dotfiles state}"
+common_config_dirs=(fish xremap rofi)
+i3_config_dirs=(i3 eww nitrogen wallpaper picom)
+hyprland_config_dirs=(hypr waybar mako fuzzel)
+i3_local_bin_files=(start-picom start-gxkb)
 
 cd "$repo"
 
@@ -58,7 +87,18 @@ sync_fish_config() {
   fi
 }
 
+config_dirs=("${common_config_dirs[@]}")
+local_bin_files=()
+if [ "$profile" = i3 ] || [ "$profile" = all ]; then
+  config_dirs+=("${i3_config_dirs[@]}")
+  local_bin_files+=("${i3_local_bin_files[@]}")
+fi
+if [ "$profile" = hyprland ] || [ "$profile" = all ]; then
+  config_dirs+=("${hyprland_config_dirs[@]}")
+fi
+
 for name in "${config_dirs[@]}"; do
+  [ "$name" = fish ] && continue
   sync_config_dir "$name"
 done
 
@@ -75,7 +115,15 @@ for f in "${local_bin_files[@]}"; do
   fi
 done
 
-git add config local Pictures bin
+add_paths=(bin config/fish Pictures)
+for name in "${config_dirs[@]}"; do
+  [ "$name" = fish ] && continue
+  [ -e "$repo/config/$name" ] && add_paths+=("config/$name")
+done
+for f in "${local_bin_files[@]}"; do
+  [ -e "$repo/local/bin/$f" ] && add_paths+=("local/bin/$f")
+done
+git add -- "${add_paths[@]}"
 
 if git diff --cached --quiet; then
   echo "No changes to save."
@@ -83,4 +131,4 @@ if git diff --cached --quiet; then
 fi
 
 git commit -m "$msg"
-echo "Saved dotfiles snapshot."
+echo "Saved $profile dotfiles snapshot."
