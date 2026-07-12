@@ -125,7 +125,11 @@ if [ "$profile" = i3 ] || [ "$profile" = all ]; then
 fi
 if [ "$profile" = hyprland ] || [ "$profile" = all ]; then
   hyprctl reload >/dev/null 2>&1 || true
-  pkill -SIGUSR2 waybar >/dev/null 2>&1 || true
+  if pgrep -x waybar >/dev/null; then
+    pkill -SIGUSR2 waybar >/dev/null 2>&1 || true
+  elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    waybar >/dev/null 2>&1 &
+  fi
   makoctl reload >/dev/null 2>&1 || true
 fi
 if { [ "$profile" = i3 ] || [ "$profile" = all ]; } && [ -n "${DISPLAY:-}" ]; then
