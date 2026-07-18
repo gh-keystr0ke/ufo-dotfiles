@@ -1,6 +1,9 @@
 if status is-interactive
-    # Commands to run in interactive sessions can go here.
+    keychain --quiet ~/.ssh/id_rsa
+    source ~/.keychain/(hostname)-fish
 end
+
+
 
 function __add_path_if_dir --argument-names dir
     if test -d "$dir"
@@ -78,3 +81,7 @@ function dotrollback --description "Restore dotfiles from a git target"
 
     "$repo/bin/rollback" $argv
 end
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/ks/.local/bin" $PATH

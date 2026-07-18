@@ -6,7 +6,7 @@
   "margin-left": 8,
   "margin-right": 8,
   "spacing": 6,
-  "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/submap", "hyprland/window"],
+  "modules-left": ["custom/launcher", "ext/workspaces", "hyprland/submap", "hyprland/window"],
   "modules-center": ["clock"],
   "modules-right": ["cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
 
@@ -17,10 +17,9 @@
     "on-click": "fuzzel"
   },
 
-  "hyprland/workspaces": {
+  "ext/workspaces": {
     "format": "{name}",
-    "on-click": "activate",
-    "sort-by-number": true
+    "on-click": "activate"
   },
   "hyprland/window": {
     "format": "{title}",
