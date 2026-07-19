@@ -217,33 +217,35 @@
   :focusable false
   (calendar-popup))
 
-(defwidget ai-popup-row [name icon value5 value7 px5 px7]
-  (box :class "ai-popup-row"
-       :orientation "v"
-       :space-evenly false
-       :spacing 4
-    (box :orientation "h" :space-evenly false :spacing 8 :valign "center"
-      (image :class "ai-icon"
-             :path icon
-             :image-width 18
-             :image-height 18)
-      (label :class "ai-popup-title" :text name :halign "start"))
-    (box :orientation "h" :space-evenly false :spacing 6 :valign "center"
-      (label :style "min-width: 18px; color: #a6adc8; font-size: 11px;" :text "5h")
-      (box :class "ai-track" :hexpand false
-        (box :class {value5 == 0 ? "ai-fill empty" : value5 < 50 ? "ai-fill low" : value5 < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {px5}
-             :hexpand false
-             :halign "start"))
-      (label :style "min-width: 32px; color: #cdd6f4; font-size: 11px;" :text "${value5}%"))
-    (box :orientation "h" :space-evenly false :spacing 6 :valign "center"
-      (label :style "min-width: 18px; color: #a6adc8; font-size: 11px;" :text "7d")
-      (box :class "ai-track" :hexpand false
-        (box :class {value7 == 0 ? "ai-fill empty" : value7 < 50 ? "ai-fill low" : value7 < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {px7}
-             :hexpand false
-             :halign "start"))
-      (label :style "min-width: 32px; color: #cdd6f4; font-size: 11px;" :text "${value7}%"))))
+(defwidget ai-popup-row [name icon value5 value7 px5 px7 launch_cmd]
+  (eventbox :onclick launch_cmd :cursor "pointer"
+    (box :class "ai-popup-row"
+         :orientation "v"
+         :space-evenly false
+         :spacing 4
+      (box :orientation "h" :space-evenly false :spacing 8 :valign "center"
+        (image :class "ai-icon"
+               :path icon
+               :image-width 18
+               :image-height 18)
+        (label :class "ai-popup-title" :text name :halign "start" :hexpand true)
+        (label :style "font-size: 10px; color: #89b4fa; padding-right: 2px;" :text "Launch ↵"))
+      (box :orientation "h" :space-evenly false :spacing 6 :valign "center"
+        (label :style "min-width: 18px; color: #a6adc8; font-size: 11px;" :text "5h")
+        (box :class "ai-track" :hexpand false
+          (box :class {value5 == 0 ? "ai-fill empty" : value5 < 50 ? "ai-fill low" : value5 < 85 ? "ai-fill medium" : "ai-fill high"}
+               :width {px5}
+               :hexpand false
+               :halign "start"))
+        (label :style "min-width: 32px; color: #cdd6f4; font-size: 11px;" :text "${value5}%"))
+      (box :orientation "h" :space-evenly false :spacing 6 :valign "center"
+        (label :style "min-width: 18px; color: #a6adc8; font-size: 11px;" :text "7d")
+        (box :class "ai-track" :hexpand false
+          (box :class {value7 == 0 ? "ai-fill empty" : value7 < 50 ? "ai-fill low" : value7 < 85 ? "ai-fill medium" : "ai-fill high"}
+               :width {px7}
+               :hexpand false
+               :halign "start"))
+        (label :style "min-width: 32px; color: #cdd6f4; font-size: 11px;" :text "${value7}%")))))
 
 (defwidget ai-popup []
   (box :class "ai-popup"
@@ -256,19 +258,23 @@
                   :value5 {ai-usage.claude.five}
                   :value7 {ai-usage.claude.seven}
                   :px5 {ai-usage.claude.five_px}
-                  :px7 {ai-usage.claude.seven_px})
+                  :px7 {ai-usage.claude.seven_px}
+                  :launch_cmd "wezterm -e claude &")
     (ai-popup-row :name "Codex"
                   :icon "/home/ks/.config/eww/assets/openai.light.svg"
                   :value5 {ai-usage.codex.five}
                   :value7 {ai-usage.codex.seven}
                   :px5 {ai-usage.codex.five_px}
-                  :px7 {ai-usage.codex.seven_px})
+                  :px7 {ai-usage.codex.seven_px}
+                  :launch_cmd "wezterm -e codex &")
     (ai-popup-row :name "Gemini"
                   :icon "/home/ks/.config/eww/assets/gemini.light.svg"
                   :value5 {ai-usage.gemini.five}
                   :value7 {ai-usage.gemini.seven}
                   :px5 {ai-usage.gemini.five_px}
-                  :px7 {ai-usage.gemini.seven_px})))
+                  :px7 {ai-usage.gemini.seven_px}
+                  :launch_cmd "wezterm -e agy &")))
+
 
 (defwindow ai_popup
   :monitor 0
