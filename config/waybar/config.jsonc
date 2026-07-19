@@ -8,13 +8,20 @@
   "spacing": 6,
   "modules-left": ["custom/launcher", "ext/workspaces", "hyprland/submap", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right": ["cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
+  "modules-right": ["custom/ai_usage", "cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
 
   "custom/launcher": {
     "format": "λ",
     "tooltip": true,
     "tooltip-format": "Open application launcher",
     "on-click": "fuzzel"
+  },
+
+  "custom/ai_usage": {
+    "format": "🤖",
+    "tooltip": true,
+    "tooltip-format": "Show AI agents usage limits",
+    "on-click": "/home/ks/.config/eww/scripts/ai-popup-toggle.sh"
   },
 
   "ext/workspaces": {
