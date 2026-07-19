@@ -20,14 +20,21 @@ def get_claude_usage():
         )
         if res.returncode == 0:
             stdout = res.stdout
-            session_match = re.search(r"Current session:\s*(\d+)%", stdout)
-            week_match = re.search(r"Current week.*?:\s*(\d+)%", stdout)
+            session_match = re.search(r"Current session:\s*(\d+)%[^\n]*?resets\s+([^\n]+)", stdout)
+            week_match = re.search(r"Current week[^\n]*?:\s*(\d+)%[^\n]*?resets\s+([^\n]+)", stdout)
+            
             five = int(session_match.group(1)) if session_match else 0
+            r5 = session_match.group(2).strip() if session_match else ""
+            r5 = re.sub(r"\s*\(.*?\)", "", r5)
+            
             seven = int(week_match.group(1)) if week_match else 0
-            return five, seven
+            r7 = week_match.group(2).strip() if week_match else ""
+            r7 = re.sub(r"\s*\(.*?\)", "", r7)
+            
+            return five, seven, r5, r7
     except Exception:
         pass
-    return 0, 0
+    return 0, 0, "", ""
 
 def get_codex_usage():
     # Run npx ccusage session --json
@@ -67,15 +74,15 @@ def get_codex_usage():
                             
             five_pct = min(100, int((five_h_tokens / 5000000.0) * 100))
             seven_pct = min(100, int((seven_d_tokens / 35000000.0) * 100))
-            return five_pct, seven_pct
+            return five_pct, seven_pct, "rolling 5h", "rolling 7d"
     except Exception:
         pass
-    return 0, 0
+    return 0, 0, "", ""
 
 def get_gemini_usage():
     log_path = "/home/ks/.gemini/antigravity-cli/cli.log"
     if not os.path.exists(log_path):
-        return 0, 0
+        return 0, 0, "", ""
         
     try:
         now = datetime.datetime.now()
@@ -92,11 +99,9 @@ def get_gemini_usage():
                     if match:
                         mmdd = match.group(1)
                         hhmmss = match.group(2)
-                        # Assume current year
                         year = now.year
                         try:
                             dt = datetime.datetime.strptime(f"{year}{mmdd} {hhmmss}", "%Y%m%d %H:%M:%S")
-                            # Handle end of year wrap-around if log is from Dec and now is Jan
                             if dt > now and now.month == 1 and dt.month == 12:
                                 dt = dt.replace(year=year-1)
                                 
@@ -112,23 +117,24 @@ def get_gemini_usage():
                             
         five_pct = min(100, int((five_h_reqs / 500.0) * 100))
         seven_pct = min(100, int((seven_d_reqs / 3000.0) * 100))
-        return five_pct, seven_pct
+        return five_pct, seven_pct, "rolling 5h", "rolling 7d"
     except Exception:
         pass
-    return 0, 0
+    return 0, 0, "", ""
 
 def main():
-    c5, c7 = get_claude_usage()
-    x5, x7 = get_codex_usage()
-    g5, g7 = get_gemini_usage()
+    c5, c7, cr5, cr7 = get_claude_usage()
+    x5, x7, xr5, xr7 = get_codex_usage()
+    g5, g7, gr5, gr7 = get_gemini_usage()
     
     result = {
-        "claude": {"five": c5, "seven": c7, "five_px": get_px(c5), "seven_px": get_px(c7)},
-        "codex": {"five": x5, "seven": x7, "five_px": get_px(x5), "seven_px": get_px(x7)},
-        "gemini": {"five": g5, "seven": g7, "five_px": get_px(g5), "seven_px": get_px(g7)}
+        "claude": {"five": c5, "seven": c7, "five_px": get_px(c5), "seven_px": get_px(c7), "reset5": cr5, "reset7": cr7},
+        "codex": {"five": x5, "seven": x7, "five_px": get_px(x5), "seven_px": get_px(x7), "reset5": xr5, "reset7": xr7},
+        "gemini": {"five": g5, "seven": g7, "five_px": get_px(g5), "seven_px": get_px(g7), "reset5": gr5, "reset7": gr7}
     }
     
     print(json.dumps(result))
 
 if __name__ == "__main__":
     main()
+
