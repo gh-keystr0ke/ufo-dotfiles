@@ -6,10 +6,10 @@ import re
 import os
 
 def get_px(pct):
-    if pct == 0:
-        return 144
+    if pct <= 0:
+        return 0
     w = int(pct * 1.44)
-    return max(8, min(144, w))
+    return max(4, min(144, w))
 
 def get_claude_usage():
     # Run claude -p /usage
@@ -51,41 +51,22 @@ def get_codex_usage():
                     last_act_str = s.get("metadata", {}).get("lastActivity", "")
                     if last_act_str:
                         dt = datetime.datetime.fromisoformat(last_act_str.replace("Z", "+00:00"))
-                        diff = now - dt
-                        diff_hours = diff.total_seconds() / 3600.0
+                        diff_hours = (now - dt).total_seconds() / 3600.0
                         
-                        tokens = (
-                            s.get("inputTokens", 0) +
-                            s.get("outputTokens", 0) +
-                            s.get("cacheCreationTokens", 0) +
-                            s.get("cacheReadTokens", 0) / 100.0
-                        )
+                        inp = s.get("inputTokens", 0)
+                        out = s.get("outputTokens", 0)
+                        cc = s.get("cacheCreationTokens", 0)
+                        cr = s.get("cacheReadTokens", 0)
                         
-                        period = s.get("period", "")
-                        match = re.search(r"(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})", period)
-                        if match:
-                            raw_start = match.group(1)
-                            parts = raw_start.split("T")
-                            time_part = parts[1].replace("-", ":")
-                            start_dt = datetime.datetime.fromisoformat(f"{parts[0]}T{time_part}+00:00")
-                            duration_hours = max(0.1, (dt - start_dt).total_seconds() / 3600.0)
-                        else:
-                            duration_hours = 1.0
-                            
-                        five_h_fraction = min(1.0, 5.0 / duration_hours)
+                        eff_tokens = inp + (out * 2.0) + cc + (cr * 0.01)
                         
                         if diff_hours <= 5.0:
-                            five_h_tokens += tokens * five_h_fraction
-                        elif diff_hours <= duration_hours:
-                            overlap = max(0.0, 5.0 - (diff_hours - duration_hours))
-                            if overlap > 0:
-                                five_h_tokens += tokens * (overlap / duration_hours)
-                                
+                            five_h_tokens += eff_tokens
                         if diff_hours <= 168.0:
-                            seven_d_tokens += tokens
+                            seven_d_tokens += eff_tokens
                             
-            five_pct = min(100, int((five_h_tokens / 2000000.0) * 100))
-            seven_pct = min(100, int((seven_d_tokens / 15000000.0) * 100))
+            five_pct = min(100, int((five_h_tokens / 5000000.0) * 100))
+            seven_pct = min(100, int((seven_d_tokens / 35000000.0) * 100))
             return five_pct, seven_pct
     except Exception:
         pass

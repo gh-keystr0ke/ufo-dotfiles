@@ -6,10 +6,12 @@
 # Either Win+Space (toggles group) or toggle-layout.sh (reorders the list)
 # can change the state, so we read both to stay accurate.
 
-list="$(setxkbmap -query | awk '/^layout/ {print $2}')"
-mask="$(xset -q | awk '/LED mask/ {print $NF}')"
+list="$(setxkbmap -query 2>/dev/null | awk '/^layout/ {print $2}')"
+mask="$(xset -q 2>/dev/null | awk '/LED mask/ {print $NF}')"
 
-if [ "$mask" = "00001000" ]; then
+# Group 2 is bit 12 (0x1000). Test only that bit because Num/Caps Lock
+# may set other bits in the same LED mask.
+if [[ "$mask" =~ ^[[:xdigit:]]+$ ]] && (( 16#$mask & 0x1000 )); then
   idx=2
 else
   idx=1
