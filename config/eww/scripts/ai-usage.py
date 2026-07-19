@@ -50,7 +50,6 @@ def get_codex_usage():
                 if s.get("agent") == "codex":
                     last_act_str = s.get("metadata", {}).get("lastActivity", "")
                     if last_act_str:
-                        # Parse ISO format, replace Z with +00:00
                         dt = datetime.datetime.fromisoformat(last_act_str.replace("Z", "+00:00"))
                         diff = now - dt
                         diff_hours = diff.total_seconds() / 3600.0
@@ -62,8 +61,26 @@ def get_codex_usage():
                             s.get("cacheReadTokens", 0) / 100.0
                         )
                         
+                        period = s.get("period", "")
+                        match = re.search(r"(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})", period)
+                        if match:
+                            raw_start = match.group(1)
+                            parts = raw_start.split("T")
+                            time_part = parts[1].replace("-", ":")
+                            start_dt = datetime.datetime.fromisoformat(f"{parts[0]}T{time_part}+00:00")
+                            duration_hours = max(0.1, (dt - start_dt).total_seconds() / 3600.0)
+                        else:
+                            duration_hours = 1.0
+                            
+                        five_h_fraction = min(1.0, 5.0 / duration_hours)
+                        
                         if diff_hours <= 5.0:
-                            five_h_tokens += tokens
+                            five_h_tokens += tokens * five_h_fraction
+                        elif diff_hours <= duration_hours:
+                            overlap = max(0.0, 5.0 - (diff_hours - duration_hours))
+                            if overlap > 0:
+                                five_h_tokens += tokens * (overlap / duration_hours)
+                                
                         if diff_hours <= 168.0:
                             seven_d_tokens += tokens
                             
