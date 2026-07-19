@@ -1,29 +1,19 @@
 #!/usr/bin/env bash
 
-target="$1"
-
-case "$target" in
-  claude)
-    own="claude_popup"
-    other="codex_popup"
-    ;;
-  codex)
-    own="codex_popup"
-    other="claude_popup"
-    ;;
-  *)
-    exit 1
-    ;;
-esac
+target="${1:-ai}"
+own="ai_popup"
 
 active="$(eww active-windows)"
+
+# Close other popups
+for win in claude_popup codex_popup sys_popup calendar_popup; do
+  if echo "$active" | grep -q "$win"; then
+    eww close "$win" >/dev/null 2>&1
+  fi
+done
 
 if echo "$active" | grep -q "$own"; then
   eww close "$own" >/dev/null 2>&1
 else
-  if echo "$active" | grep -q "$other"; then
-    eww close "$other" >/dev/null 2>&1
-  fi
-
   eww open "$own" >/dev/null 2>&1
 fi
