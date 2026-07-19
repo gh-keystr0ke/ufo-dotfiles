@@ -67,8 +67,8 @@ def get_codex_usage():
                         if diff_hours <= 168.0:
                             seven_d_tokens += tokens
                             
-            five_pct = min(100, int((five_h_tokens / 500000.0) * 100))
-            seven_pct = min(100, int((seven_d_tokens / 5000000.0) * 100))
+            five_pct = min(100, int((five_h_tokens / 2000000.0) * 100))
+            seven_pct = min(100, int((seven_d_tokens / 15000000.0) * 100))
             return five_pct, seven_pct
     except Exception:
         pass
@@ -112,8 +112,8 @@ def get_gemini_usage():
                         except Exception:
                             continue
                             
-        five_pct = min(100, int((five_h_reqs / 50.0) * 100))
-        seven_pct = min(100, int((seven_d_reqs / 500.0) * 100))
+        five_pct = min(100, int((five_h_reqs / 500.0) * 100))
+        seven_pct = min(100, int((seven_d_reqs / 3000.0) * 100))
         return five_pct, seven_pct
     except Exception:
         pass
