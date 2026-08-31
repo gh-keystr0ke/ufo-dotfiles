@@ -85,3 +85,4 @@ end
 
 # Added by Antigravity CLI installer
 set -gx PATH "/home/ks/.local/bin" $PATH
+set -gx BROWSER firefox
