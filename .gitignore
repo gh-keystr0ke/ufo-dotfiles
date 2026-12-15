@@ -2,3 +2,4 @@
 *.backup-*
 config/i3/config.backup-eww
 rollback-backups/
+.claude/settings.local.json
