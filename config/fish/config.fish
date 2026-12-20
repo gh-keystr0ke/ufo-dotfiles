@@ -1,6 +1,5 @@
 if status is-interactive
-    keychain --quiet ~/.ssh/id_rsa
-    source ~/.keychain/(hostname)-fish
+    SHELL=(status fish-path) keychain --eval --quiet ~/.ssh/id_rsa | source
 end
 
 
