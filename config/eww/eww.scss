@@ -242,3 +242,142 @@
   min-height: 4px;
   border-radius: 999px;
 }
+
+/* ---------- Hyprland desktop widgets and popups (desktop.yuck) ---------- */
+$text: #cdd6f4;
+$sub: #a6adc8;
+$surface: #313244;
+$lavender: #b4befe;
+$green: #a6e3a1;
+$yellow: #f9e2af;
+$red: #f38ba8;
+$ui: "Inter", "Noto Sans", "Symbols Nerd Font", sans-serif;
+
+.card, .card * { font-family: $ui; }
+
+.card {
+  background-color: rgba(24, 24, 37, 0.74);
+  color: $text;
+  border: 1px solid rgba(205, 214, 244, 0.10);
+  border-radius: 18px;
+  padding: 16px 18px;
+  font-size: 13px;
+
+  label { font-size: 14px; }
+  .card-icon { color: $lavender; font-size: 17px; }
+  .card-title, .card-title label { font-size: 15px; font-weight: 600; }
+  .card-extra, .dim { color: $sub; font-size: 13px; }
+  .small { font-size: 13.5px; }
+  .strong { font-weight: 600; }
+  .warn-text { color: $yellow; font-size: 11px; }
+}
+
+.popup { background-color: rgba(24, 24, 37, 0.90); }
+
+.card .clock-time { font-size: 84px; font-weight: 700; margin: -14px 0 -10px 0; }
+.card .clock-date { font-size: 18px; color: $lavender; }
+.wx { margin-top: 14px; }
+.card .wx-icon { font-size: 40px; color: $yellow; }
+.card .wx-temp { font-size: 17px; font-weight: 600; }
+.card .wx-day { font-size: 18px; }
+.wx-more { margin-top: 10px; }
+
+.icon-btn {
+  border-radius: 8px;
+  padding: 2px 8px;
+  color: $sub;
+  &:hover { background-color: rgba(180, 190, 254, 0.20); color: $text; }
+  &.armed { background-color: $red; label { color: #11111b; } }
+}
+.link:hover { color: $lavender; }
+
+.card .cal-name { color: $sub; font-size: 11px; }
+.card .cal-day {
+  min-width: 26px;
+  padding: 4px 3px;
+  border-radius: 9px;
+  &.weekend { color: #eba0ac; }
+  &.other { color: rgba(166, 173, 200, 0.35); }
+  &.today { background-color: $lavender; color: #11111b; font-weight: 700; }
+}
+
+.ring { background-color: rgba(205, 214, 244, 0.12); }
+.ring.low { color: $lavender; background-color: rgba(205, 214, 244, 0.12); }
+.ring.medium { color: $yellow; background-color: rgba(205, 214, 244, 0.12); }
+.ring.high { color: $red; background-color: rgba(205, 214, 244, 0.12); }
+.card .ring-value { font-size: 15px; font-weight: 700; }
+.kv-row { margin-top: 4px; }
+.card .kv-icon { color: $lavender; font-size: 15px; }
+.card .t-medium { color: $yellow; }
+.card .t-high { color: $red; }
+
+.card .meter-name { min-width: 20px; color: $sub; font-size: 12px; }
+.card .meter-value { min-width: 38px; font-weight: 600; }
+.card .meter-left { min-width: 96px; color: $sub; font-size: 12px; }
+.meter {
+  background-color: transparent;
+  trough { min-height: 7px; border-radius: 99px; background-color: rgba(205, 214, 244, 0.12); }
+  progress { min-height: 7px; border-radius: 99px; background-color: $green; }
+  &.medium progress { background-color: $yellow; }
+  &.high progress { background-color: $red; }
+}
+.spark { margin-top: 2px; }
+
+.row {
+  border-radius: 10px;
+  padding: 5px 8px;
+  &:hover { background-color: rgba(180, 190, 254, 0.12); }
+}
+.docker-row { padding: 2px 6px; min-height: 26px; }
+.card .host { font-size: 18px; }
+.card .host.gitlab { color: #fab387; }
+.card .tag {
+  background-color: rgba(180, 190, 254, 0.22);
+  color: $lavender;
+  font-size: 11px;
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.card .dot { font-size: 10px; }
+.card .dot.up { color: $green; }
+.card .dot.down { color: #6c7086; }
+.card .dot.bad { color: $red; }
+
+.field {
+  background-color: rgba(49, 50, 68, 0.70);
+  border: 1px solid rgba(205, 214, 244, 0.08);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: $text;
+  caret-color: $lavender;
+  &:focus { border-color: $lavender; }
+}
+.sep { min-height: 1px; margin: 6px 0; background-color: rgba(205, 214, 244, 0.10); }
+.card .check, .card .check label { color: $sub; font-size: 17px; }
+.card .check:hover label { color: $lavender; }
+.card .check.done label { color: $green; }
+
+.note-view { padding: 24px 28px; }
+.card .note-title { font-size: 20px; font-weight: 700; }
+.card .md-text { font-size: 15px; }
+.card .md-text.done { color: #7f849c; }
+.card .md-h1 .md-text { font-size: 24px; font-weight: 700; }
+.card .md-h2 .md-text { font-size: 19px; font-weight: 700; color: $lavender; margin-top: 10px; }
+.card .md-h3 .md-text { font-size: 16px; font-weight: 700; color: #89dceb; margin-top: 6px; }
+.md-hr { min-height: 1px; margin: 8px 0; background-color: rgba(205, 214, 244, 0.15); }
+.md-quote { border-left: 3px solid $lavender; padding-left: 12px; }
+.card .md-quote .md-text { color: $sub; }
+.md-code { background-color: rgba(17, 17, 27, 0.75); border-radius: 10px; padding: 12px 14px; }
+.card .md-code .md-text { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+.card .bullet { color: $lavender; font-size: 15px; }
+
+scrollbar { background-color: transparent; }
+scrollbar slider { min-width: 5px; border-radius: 99px; background-color: rgba(205, 214, 244, 0.25); }
+
+tooltip {
+  background-color: #181825;
+  border: 1px solid rgba(205, 214, 244, 0.15);
+  border-radius: 8px;
+  padding: 6px 10px;
+  label { color: $text; }
+}

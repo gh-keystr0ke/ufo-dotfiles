@@ -1,0 +1,299 @@
+;; Desktop widgets for Hyprland. Shown only on an empty workspace:
+;; scripts/desk-visibility.py opens and closes desk_left / desk_right.
+
+(defpoll clock :interval "2s" :initial "{\"time\":\"--:--\",\"date\":\"\"}"
+  "~/.config/eww/scripts/desk-date.py clock")
+(defpoll cal :interval "5m" :initial "{\"title\":\"\",\"offset\":0,\"weeks\":[]}"
+  "~/.config/eww/scripts/desk-date.py cal")
+(deflisten wx :initial "{\"city\":\"Пафос\",\"temp\":\"--\",\"feels\":\"--\",\"humidity\":\"--\",\"wind\":\"--\",\"desc\":\"загрузка…\",\"icon\":\"󰖐\",\"sunrise\":\"\",\"sunset\":\"\",\"days\":[]}"
+  "~/.config/eww/scripts/cached-loop.sh weather 900 ~/.config/eww/scripts/weather-json.sh")
+(deflisten sys :initial "{\"cpu\":0,\"cpu_c\":\"low\",\"ram\":0,\"ram_c\":\"low\",\"disk\":0,\"disk_c\":\"low\",\"gpu\":0,\"gpu_c\":\"low\",\"ram_text\":\"\",\"disk_text\":\"\",\"t_cpu\":0,\"t_gpu\":0,\"drives\":[],\"t_cpu_c\":\"low\",\"t_gpu_c\":\"low\",\"down\":\"\",\"up\":\"\",\"iface\":\"\",\"load\":\"\",\"uptime\":\"\"}"
+  "~/.config/eww/scripts/desk-sys.py")
+(deflisten prs :initial "{\"items\":[],\"count\":0,\"error\":\"загрузка…\"}"
+  "~/.config/eww/scripts/cached-loop.sh prs 300 ~/.config/eww/scripts/desk-prs.py")
+(deflisten docker :initial "{\"ok\":true,\"running\":0,\"total\":0,\"items\":[]}"
+  "~/.config/eww/scripts/cached-loop.sh docker 10 ~/.config/eww/scripts/desk-docker.sh list")
+(deflisten notes :initial "{\"files\":[],\"tasks\":[],\"open\":0}"
+  "~/.config/eww/scripts/cached-loop.sh notes 5 ~/.config/eww/scripts/desk-notes.py list")
+
+(defvar docker-arm "")
+(defvar task-input "")
+(defvar note-input "")
+(defvar note "{\"id\":\"\",\"name\":\"\",\"blocks\":[]}")
+
+(defwidget card [icon title ?extra ?class]
+  (box :class "card ${class}" :orientation "v" :space-evenly false :spacing 10
+    (box :class "card-head" :orientation "h" :space-evenly false :spacing 8
+      (label :class "card-icon" :text icon)
+      (label :class "card-title" :text title :hexpand true :halign "start")
+      (label :class "card-extra" :text {extra ?: ""}))
+    (children)))
+
+;; ------------------------------------------------------------ clock + weather
+(defwidget clock-card []
+  (box :class "card clock-card" :orientation "v" :space-evenly false :spacing 4
+    (label :class "clock-time" :text {clock.time} :halign "start")
+    (label :class "clock-date" :text {clock.date} :halign "start")
+    (box :class "wx" :orientation "h" :space-evenly false :spacing 14
+      (label :class "wx-icon" :text {wx.icon})
+      (box :orientation "v" :space-evenly false :valign "center" :hexpand true
+        (label :class "wx-temp" :halign "start" :text "${wx.temp}°  ${wx.desc}")
+        (label :class "dim" :halign "start" :text "${wx.city} · ощущается ${wx.feels}°"))
+      (box :orientation "h" :space-evenly false :spacing 14 :valign "center"
+        (for d in {wx.days}
+          (box :orientation "v" :space-evenly false :spacing 2
+            (label :class "dim" :text {d.day})
+            (label :class "wx-day" :text {d.icon})
+            (label :class "small" :text "${d.max}°/${d.min}°")))))
+    (box :class "wx-more" :orientation "h" :space-evenly false :spacing 16
+      (label :class "dim" :text "󰖎 ${wx.humidity}%")
+      (label :class "dim" :text "󰖝 ${wx.wind} м/с")
+      (label :class "dim" :text "󰖜 ${wx.sunrise}")
+      (label :class "dim" :text "󰖛 ${wx.sunset}"))))
+
+;; ------------------------------------------------------------ calendar
+(defwidget cal-nav [text offset]
+  (button :class "icon-btn"
+          :onclick "${EWW_CMD} update cal=\"$(~/.config/eww/scripts/desk-date.py cal ${offset})\""
+    text))
+
+(defwidget calendar-body []
+  (box :orientation "v" :space-evenly false :spacing 6
+    (box :class "card-head" :orientation "h" :space-evenly false :spacing 6
+      (label :class "card-icon" :text "󰃭")
+      (button :class "card-title link" :hexpand true :halign "start"
+              :onclick "${EWW_CMD} update cal=\"$(~/.config/eww/scripts/desk-date.py cal)\""
+        {cal.title})
+      (cal-nav :text "󰅁" :offset {cal.offset - 1})
+      (cal-nav :text "󰅂" :offset {cal.offset + 1}))
+    (box :class "cal-week" :orientation "h"
+      (for d in "[\"пн\",\"вт\",\"ср\",\"чт\",\"пт\",\"сб\",\"вс\"]"
+        (label :class "cal-name" :text d)))
+    (for w in {cal.weeks}
+      (box :class "cal-week" :orientation "h"
+        (for d in w
+          (label :class {d.c} :halign "center" :text {d.d}))))))
+
+(defwidget calendar-card []
+  (box :class "card" (calendar-body)))
+
+(defwindow calendar_drop
+  :monitor 0
+  :geometry (geometry :x "0px" :y "8px" :width "340px" :anchor "top center")
+  :stacking "fg"
+  :exclusive false
+  :namespace "eww-popup"
+  (box :class "card popup" (calendar-body)))
+
+;; ------------------------------------------------------------ system
+(defwidget ring [name value level]
+  (box :orientation "v" :space-evenly false :spacing 6
+    (overlay
+      (circular-progress :class "ring ${level}" :value value :thickness 7 :start-at 75
+                         :width 78 :height 78)
+      (label :class "ring-value" :text "${value}%"))
+    (label :class "dim" :text name)))
+
+(defwidget kv [icon text ?level]
+  (box :orientation "h" :space-evenly false :spacing 8
+    (label :class "kv-icon t-${level ?: 'low'}" :text icon)
+    (label :class "small" :text text)))
+
+(defwidget system-card []
+  (card :icon "󰍛" :title "Система" :extra "󰔟 ${sys.uptime}"
+    (box :orientation "h"
+      (ring :name "CPU" :value {sys.cpu} :level {sys.cpu_c})
+      (ring :name "RAM" :value {sys.ram} :level {sys.ram_c})
+      (ring :name "GPU" :value {sys.gpu} :level {sys.gpu_c})
+      (ring :name "Диск" :value {sys.disk} :level {sys.disk_c}))
+    (box :class "kv-row" :orientation "h"
+      (kv :icon "󰘚" :text {sys.ram_text} :level {sys.ram_c})
+      (kv :icon "󰋊" :text {sys.disk_text} :level {sys.disk_c}))
+    (box :orientation "h"
+      (kv :icon "󰇚" :text {sys.down})
+      (kv :icon "󰕒" :text {sys.up}))
+    (box :orientation "h"
+      (kv :icon "󰔏" :text "CPU ${sys.t_cpu}°" :level {sys.t_cpu_c})
+      (kv :icon "󰔏" :text "GPU ${sys.t_gpu}°" :level {sys.t_gpu_c}))
+    (box :orientation "h"
+      (for d in {sys.drives}
+        (box :tooltip {d.model}
+          (kv :icon "󰋊" :text "${d.name}  ${d.t}°" :level {d.c}))))))
+
+;; ------------------------------------------------------------ AI limits
+(defwidget meter [name value left]
+  (box :orientation "h" :space-evenly false :spacing 10
+    (label :class "meter-name" :text name)
+    (progress :class "meter ${value >= 85 ? 'high' : value >= 50 ? 'medium' : 'low'}"
+              :value value :hexpand true :valign "center" :orientation "h")
+    (label :class "meter-value" :xalign 1 :text "${value}%")
+    (label :class "meter-left" :xalign 1 :text left)))
+
+(defwidget ai-head [p icon]
+  (box :orientation "h" :space-evenly false :spacing 8
+    (image :path "/home/ks/.config/eww/assets/${icon}.light.svg" :image-width 16 :image-height 16)
+    (label :class "strong" :text {p.name})
+    (label :class "warn-text" :visible {p.stale ?: false} :text "старые данные")
+    (label :class "warn-text" :visible {!p.ok} :text "нет данных")))
+
+(defwidget ai-meters [p icon]
+  (box :orientation "v" :space-evenly false :spacing 6
+    (ai-head :p p :icon icon)
+    (meter :name "5ч" :value {p.five} :left {p.reset5})
+    (meter :name "7д" :value {p.seven} :left {p.reset7})
+    (children)))
+
+(defwidget ai-gemini []
+  (box :orientation "h" :space-evenly false :spacing 8
+    (image :path "/home/ks/.config/eww/assets/gemini.light.svg" :image-width 16 :image-height 16)
+    (label :class "strong" :text "Gemini" :hexpand true :halign "start")
+    (label :class "small" :tooltip "Google не отдаёт процент квоты, поэтому здесь число запросов"
+           :text "${ai-usage.gemini.five} за 5ч · ${ai-usage.gemini.seven} за 7д")))
+
+(defwidget ai-card []
+  (card :icon "󰚩" :title "Лимиты AI" :extra "обновлено ${ai-usage.updated}"
+    (ai-meters :p {ai-usage.claude} :icon "claude"
+      (image :class "spark" :visible {(ai-usage.claude.chart ?: "") != ""} :path {(ai-usage.claude.chart ?: "") != "" ? ai-usage.claude.chart : "/home/ks/.config/eww/assets/claude.svg"}))
+    (ai-meters :p {ai-usage.codex} :icon "openai"
+      (image :class "spark" :visible {(ai-usage.codex.chart ?: "") != ""} :path {(ai-usage.codex.chart ?: "") != "" ? ai-usage.codex.chart : "/home/ks/.config/eww/assets/claude.svg"}))
+    (ai-gemini)))
+
+(defwindow ai_popup
+  :monitor 0
+  :geometry (geometry :x "236px" :y "8px" :width "360px" :anchor "top right")
+  :stacking "fg"
+  :exclusive false
+  :namespace "eww-popup"
+  (box :class "card popup" :orientation "v" :space-evenly false :spacing 14
+    (ai-meters :p {ai-usage.claude} :icon "claude")
+    (ai-meters :p {ai-usage.codex} :icon "openai")
+    (ai-gemini)
+    (label :class "dim" :halign "end" :text "обновлено ${ai-usage.updated}")))
+
+;; ------------------------------------------------------------ PR / MR
+(defwidget pr-card []
+  (card :icon "󰘬" :title "PR и MR" :extra {prs.count > 0 ? "${prs.count}" : ""}
+    (label :class "dim" :halign "start" :visible {prs.count == 0}
+           :text {prs.error != "" ? prs.error : "Открытых нет"})
+    (scroll :vscroll true :hscroll false :visible {prs.count > 0}
+            :height {prs.count > 3 ? 156 : prs.count * 52}
+      (box :orientation "v" :space-evenly false :spacing 4
+        (for p in {prs.items}
+          (button :class "row" :onclick "xdg-open '${p.url}' &"
+            (box :orientation "h" :space-evenly false :spacing 10
+              (label :class "host ${p.host}" :text {p.icon})
+              (box :orientation "v" :space-evenly false :hexpand true
+                (label :class "strong" :halign "start" :xalign 0 :limit-width 40 :text {p.title})
+                (label :class "dim" :halign "start" :xalign 0 :limit-width 46 :text {p.ref}))
+              (label :class "tag" :visible {p.role == "review"} :valign "center" :text "ревью"))))))))
+
+;; ------------------------------------------------------------ docker
+(defwidget docker-card []
+  (card :icon "󰡨" :title "Docker" :extra "${docker.running} из ${docker.total}"
+    (label :class "dim" :halign "start" :visible {!docker.ok || docker.total == 0}
+           :text {docker.ok ? "Контейнеров нет" : "Docker не отвечает"})
+    (scroll :vscroll true :hscroll false :visible {docker.total > 0}
+            :height {docker.total > 11 ? 330 : docker.total * 30}
+      (box :orientation "v" :space-evenly false
+        (for c in {docker.items}
+          (box :class "row docker-row" :orientation "h" :space-evenly false :spacing 10 :tooltip {c.image}
+            (label :class "dot ${c.bad ? 'bad' : c.up ? 'up' : 'down'}" :text "●")
+            (label :class {c.up ? "small" : "dim"} :hexpand true :halign "start" :limit-width 28 :text {c.name})
+            (label :class "dim" :text {c.status})
+            ;; stopping needs a second click, so a stray one cannot kill a database
+            (button :class "icon-btn ${docker-arm == c.name ? 'armed' : ''}"
+                    :tooltip {!c.up ? "Запустить" : docker-arm == c.name ? "Нажми ещё раз, чтобы остановить" : "Остановить"}
+                    :timeout "2s"
+                    :onclick {!c.up ? "~/.config/eww/scripts/desk-docker.sh start '${c.name}' &"
+                              : docker-arm == c.name
+                                ? "${EWW_CMD} update docker-arm=; ~/.config/eww/scripts/desk-docker.sh stop '${c.name}' &"
+                                : "${EWW_CMD} update docker-arm='${c.name}'; (sleep 4; ${EWW_CMD} update docker-arm=) &"}
+              {!c.up ? "󰐊" : docker-arm == c.name ? "стоп?" : "󰓛"})))))))
+
+;; ------------------------------------------------------------ notes
+; Typed text goes through a quoted heredoc, so the shell never interprets it.
+(defwidget notes-card []
+  (card :icon "󰎞" :title "Заметки" :extra {notes.open > 0 ? "открыто: ${notes.open}" : ""} :class "notes"
+    (box :class "field" :orientation "h" :space-evenly false :spacing 8 :tooltip "Новая задача в todo.md: впиши и нажми Enter"
+     (label :class "kv-icon" :text "󰐕")
+     (input :hexpand true :value task-input
+           :onaccept "${EWW_CMD} update task-input=' '; ${EWW_CMD} update task-input=; ~/.config/eww/scripts/desk-notes.py add todo <<'EWW_EOF'
+{}
+EWW_EOF
+"))
+    (label :class "dim" :halign "start" :visible {arraylength(notes.files) == 0}
+           :text "Пусто. Впиши задачу выше и нажми Enter")
+    (scroll :vscroll true :hscroll false :visible {arraylength(notes.files) > 0}
+            :height {arraylength(notes.files) * 36 + arraylength(notes.tasks) * 32 + 14 > 330 ? 330 : arraylength(notes.files) * 36 + arraylength(notes.tasks) * 32 + 14}
+      (box :orientation "v" :space-evenly false :spacing 2
+        (box :orientation "v" :space-evenly false :spacing 2 (for t in {notes.tasks}
+          (box :class "row" :orientation "h" :space-evenly false :spacing 10
+            (button :class "check" :tooltip "Отметить выполненной"
+                    :onclick "~/.config/eww/scripts/desk-notes.py toggle ${t.file} ${t.line} ${t.key} &" "󰄱")
+            (label :class "small" :hexpand true :halign "start" :xalign 0 :limit-width 38 :text {t.text})
+            (label :class "dim" :limit-width 12 :text {t.name}))))
+        (box :class "sep" :visible {arraylength(notes.tasks) > 0})
+        (box :orientation "v" :space-evenly false :spacing 2 (for f in {notes.files}
+          (button :class "row" :onclick "~/.config/eww/scripts/desk-notes.sh ${EWW_CONFIG_DIR} open ${f.id} &"
+            (box :orientation "h" :space-evenly false :spacing 10
+              (label :class "kv-icon" :text "󰈙")
+              (label :class "strong" :hexpand true :halign "start" :limit-width 38 :text {f.name})
+              (label :class "tag" :visible {f.open > 0} :text {f.open})))))))))
+
+(defwidget md-block [b]
+  (box :class "md md-${b.kind}" :style "margin-left: ${b.indent}px;" :orientation "h" :space-evenly false :spacing 10
+    (button :class "check ${b.done ? 'done' : ''}" :visible {b.kind == "task"} :valign "start"
+            :onclick "~/.config/eww/scripts/desk-notes.sh ${EWW_CONFIG_DIR} toggle ${note.id} ${b.line} ${b.key} &"
+      {b.done ? "󰄲" : "󰄱"})
+    (label :class "bullet" :visible {b.kind == "li"} :valign "start" :text "•")
+    (label :class "md-text ${b.done ? 'done' : ''}" :hexpand true :halign "start" :xalign 0
+           :wrap true :markup {b.markup})))
+
+(defwindow note_view
+  :monitor 0
+  :geometry (geometry :x "0px" :y "0px" :width "760px" :height "900px" :anchor "center")
+  :stacking "bottom"
+  :exclusive false
+  :focusable true
+  :namespace "eww-popup"
+  (box :class "card popup note-view" :orientation "v" :space-evenly false :spacing 12
+    (box :class "card-head" :orientation "h" :space-evenly false :spacing 10
+      (label :class "card-icon" :text "󰎞")
+      (label :class "note-title" :hexpand true :halign "start" :limit-width 60 :text {note.name})
+      (button :class "icon-btn" :tooltip "Закрыть"
+              :onclick "${EWW_CMD} close note_view" "󰅖"))
+    (scroll :vscroll true :hscroll false :vexpand true
+      (box :orientation "v" :space-evenly false :spacing 6
+        (for b in {note.blocks} (md-block :b b))))
+    (box :class "field" :orientation "h" :space-evenly false :spacing 8 :tooltip "Добавить задачу в эту заметку: впиши и нажми Enter"
+     (label :class "kv-icon" :text "󰐕")
+     (input :hexpand true :value note-input
+           :onaccept "~/.config/eww/scripts/desk-notes.sh ${EWW_CONFIG_DIR} add ${note.id} <<'EWW_EOF'
+{}
+EWW_EOF
+"))))
+
+;; ------------------------------------------------------------ columns
+(defwindow desk_left
+  :monitor 0
+  :geometry (geometry :x "24px" :y "20px" :width "460px" :anchor "top left")
+  :stacking "bottom"
+  :exclusive false
+  :namespace "eww-desktop"
+  (box :orientation "v" :space-evenly false :spacing 16
+    (clock-card)
+    (calendar-card)
+    (system-card)))
+
+(defwindow desk_right
+  :monitor 0
+  :geometry (geometry :x "24px" :y "20px" :width "460px" :anchor "top right")
+  :stacking "bottom"
+  :exclusive false
+  :focusable true
+  :namespace "eww-desktop"
+  (box :orientation "v" :space-evenly false :spacing 16
+    (ai-card)
+    (pr-card)
+    (docker-card)
+    (notes-card)))

@@ -55,9 +55,10 @@
   :focusable false
   (bar))
 
-(defpoll ai-usage :interval "5m"
-                  :initial "{\"claude\":{\"five\":0,\"seven\":0,\"five_px\":144,\"seven_px\":144},\"codex\":{\"five\":0,\"seven\":0,\"five_px\":144,\"seven_px\":144},\"gemini\":{\"five\":0,\"seven\":0,\"five_px\":144,\"seven_px\":144}}"
-  "~/.config/eww/scripts/ai-usage-json.sh")
+; Prints the cached value at once, then every update (no empty bars on open)
+(deflisten ai-usage
+  :initial "{\"claude\":{\"name\":\"Claude\",\"ok\":true,\"stale\":false,\"five\":0,\"seven\":0,\"five_px\":0,\"seven_px\":0,\"reset5\":\"…\",\"reset7\":\"…\",\"chart\":\"\"},\"codex\":{\"name\":\"Codex\",\"ok\":true,\"stale\":false,\"five\":0,\"seven\":0,\"five_px\":0,\"seven_px\":0,\"reset5\":\"…\",\"reset7\":\"…\",\"chart\":\"\"},\"gemini\":{\"name\":\"Gemini\",\"five\":0,\"seven\":0},\"max\":0,\"updated\":\"…\"}"
+  "~/.config/eww/scripts/ai-usage-listen.sh")
 
 (defwidget ai-bars []
   (box :class "ai-bars" :orientation "h" :space-evenly false :hexpand false :spacing 8
@@ -217,78 +218,4 @@
   :focusable false
   (calendar-popup))
 
-(defwidget ai-popup-row [name icon value5 value7 px5 px7 reset5 reset7]
-  (box :class "ai-popup-row"
-       :orientation "v"
-       :space-evenly false
-       :spacing 4
-       :tooltip "${name} reset:\n5h: ${reset5}\n7d: ${reset7}"
-    (box :orientation "h" :space-evenly false :spacing 8 :valign "center"
-      (image :class "ai-icon"
-             :path icon
-             :image-width 18
-             :image-height 18)
-      (label :class "ai-popup-title" :text name :halign "start" :hexpand true)
-      (label :style "font-size: 10px; color: #a6adc8;" :text {reset5 != "" ? reset5 : ""}))
-    (box :orientation "h" :space-evenly false :spacing 6 :valign "center"
-      (label :style "min-width: 18px; color: #a6adc8; font-size: 11px;" :text "5h")
-      (box :class "ai-track" :hexpand false
-        (box :class {value5 == 0 ? "ai-fill empty" : value5 < 50 ? "ai-fill low" : value5 < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {px5}
-             :hexpand false
-             :halign "start"))
-      (label :style "min-width: 32px; color: #cdd6f4; font-size: 11px;" :text "${value5}%"))
-    (box :orientation "h" :space-evenly false :spacing 6 :valign "center"
-      (label :style "min-width: 18px; color: #a6adc8; font-size: 11px;" :text "7d")
-      (box :class "ai-track" :hexpand false
-        (box :class {value7 == 0 ? "ai-fill empty" : value7 < 50 ? "ai-fill low" : value7 < 85 ? "ai-fill medium" : "ai-fill high"}
-             :width {px7}
-             :hexpand false
-             :halign "start"))
-      (label :style "min-width: 32px; color: #cdd6f4; font-size: 11px;" :text "${value7}%"))))
-
-(defwidget ai-popup []
-  (box :class "ai-popup"
-       :orientation "v"
-       :space-evenly false
-       :spacing 10
-       :style "padding: 10px;"
-    (ai-popup-row :name "Claude"
-                  :icon "/home/ks/.config/eww/assets/claude.light.svg"
-                  :value5 {ai-usage.claude.five}
-                  :value7 {ai-usage.claude.seven}
-                  :px5 {ai-usage.claude.five_px}
-                  :px7 {ai-usage.claude.seven_px}
-                  :reset5 {ai-usage.claude.reset5}
-                  :reset7 {ai-usage.claude.reset7})
-    (ai-popup-row :name "Codex"
-                  :icon "/home/ks/.config/eww/assets/openai.light.svg"
-                  :value5 {ai-usage.codex.five}
-                  :value7 {ai-usage.codex.seven}
-                  :px5 {ai-usage.codex.five_px}
-                  :px7 {ai-usage.codex.seven_px}
-                  :reset5 {ai-usage.codex.reset5}
-                  :reset7 {ai-usage.codex.reset7})
-    (ai-popup-row :name "Gemini"
-                  :icon "/home/ks/.config/eww/assets/gemini.light.svg"
-                  :value5 {ai-usage.gemini.five}
-                  :value7 {ai-usage.gemini.seven}
-                  :px5 {ai-usage.gemini.five_px}
-                  :px7 {ai-usage.gemini.seven_px}
-                  :reset5 {ai-usage.gemini.reset5}
-                  :reset7 {ai-usage.gemini.reset7})))
-
-
-
-(defwindow ai_popup
-  :monitor 0
-  :geometry (geometry :x "250px"
-                      :y "0px"
-                      :width "245px"
-                      :height "200px"
-                      :anchor "top right")
-  :stacking "fg"
-  :exclusive false
-  :focusable false
-  (ai-popup))
-
+(include "./desktop.yuck")

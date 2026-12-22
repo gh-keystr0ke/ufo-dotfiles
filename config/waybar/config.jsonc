@@ -5,23 +5,25 @@
   "margin-top": 8,
   "margin-left": 8,
   "margin-right": 8,
-  "spacing": 6,
+  "spacing": 4,
   "modules-left": ["custom/launcher", "ext/workspaces", "hyprland/submap", "hyprland/window"],
   "modules-center": ["clock"],
   "modules-right": ["custom/ai_usage", "cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
 
   "custom/launcher": {
-    "format": "λ",
+    "format": "󰣇",
     "tooltip": true,
-    "tooltip-format": "Open application launcher",
+    "tooltip-format": "Приложения",
     "on-click": "fuzzel"
   },
 
+  // Also keeps ~/.cache/eww/ai-usage.json fresh for the eww popup and desktop card
   "custom/ai_usage": {
-    "format": "🤖",
-    "tooltip": true,
-    "tooltip-format": "Show AI agents usage limits",
-    "on-click": "/home/ks/.config/eww/scripts/ai-popup-toggle.sh"
+    "exec": "~/.config/eww/scripts/ai-usage-waybar.sh",
+    "return-type": "json",
+    "interval": 300,
+    "format": "{}",
+    "on-click": "~/.config/eww/scripts/ai-popup-toggle.sh"
   },
 
   "ext/workspaces": {
@@ -39,33 +41,41 @@
     "tooltip": false
   },
   "hyprland/language": {
-    "format": "{short}",
+    "format": "󰌌 {}",
     "format-en": "EN",
     "format-ru": "RU",
     "on-click": "hyprctl switchxkblayout all next"
   },
   "clock": {
-    "format": "{:%H:%M}",
-    "format-alt": "{:%A, %d %B %Y}",
-    "tooltip-format": "<tt>{calendar}</tt>"
+    "format": "󰥔 {:%H:%M   󰃭 %d.%m}",
+    "tooltip": false,
+    "on-click": "~/.config/eww/scripts/calendar-drop-toggle.sh"
   },
   "cpu": {
-    "format": "CPU {usage}%",
+    "format": "󰍛 {usage}% {icon}",
+    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
+    "states": { "warning": 70, "critical": 90 },
     "interval": 2
   },
   "memory": {
-    "format": "RAM {percentage}%",
+    "format": "󰘚 {percentage}% {icon}",
+    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
+    "states": { "warning": 80, "critical": 90 },
+    "tooltip-format": "{used:0.1f} из {total:0.1f} ГиБ, swap {swapUsed:0.1f} ГиБ",
     "interval": 2
   },
   "network": {
-    "format-wifi": "{essid} {signalStrength}%",
-    "format-ethernet": "LAN",
-    "format-disconnected": "Offline",
-    "tooltip-format": "{ifname}: {ipaddr}/{cidr}"
+    "format-wifi": "󰖩 {essid}",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr}\n󰇚 {bandwidthDownBytes}  󰕒 {bandwidthUpBytes}",
+    "tooltip-format-disconnected": "Нет сети",
+    "interval": 5
   },
   "pulseaudio": {
-    "format": "  {volume}%",
-    "format-muted": "󰖁 muted",
+    "format": "{icon} {volume}%",
+    "format-muted": "󰖁",
+    "format-icons": ["󰕿", "󰖀", "󰕾"],
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
     "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"

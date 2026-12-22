@@ -27,6 +27,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     hl.exec_cmd("mako")
     hl.exec_cmd("~/.config/xremap/start.sh")
+    -- eww desktop widgets: visible only on an empty workspace
+    hl.exec_cmd("~/.config/eww/scripts/desk-visibility.py")
+    -- workspace overview daemon (opened by the mouse button below)
+    hl.exec_cmd(scripts .. "/overview.py")
 end)
 
 -- Keep the wallpaper tied to the active workspace without an i3 IPC watcher.
@@ -155,6 +159,8 @@ end)
 
 hl.bind("mouse_right", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind("mouse_left", hl.dsp.focus({ workspace = "e-1" }))
+-- G502 "DPI up" button, remapped in the mouse itself to button 6 (BTN_FORWARD).
+hl.bind("mouse:277", hl.dsp.exec_cmd(scripts .. "/overview-toggle.sh"))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
@@ -182,4 +188,19 @@ hl.window_rule({
     name = "float-common-dialogs",
     match = { class = "^(pavucontrol|nwg-look|org.gnome.Calculator)$" },
     float = true,
+})
+
+-- Frosted glass behind the eww desktop widgets and popups.
+hl.layer_rule({
+    name = "eww-blur",
+    match = { namespace = "^eww-(desktop|popup)$" },
+    blur = true,
+    ignore_alpha = 0.3,
+})
+
+-- The overview draws its own zoom animation.
+hl.layer_rule({
+    name = "overview-no-anim",
+    match = { namespace = "^overview$" },
+    no_anim = true,
 })

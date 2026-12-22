@@ -42,8 +42,8 @@ case "${profile:=$(detect_profile)}" in
 esac
 
 msg="${*:-Save ${profile} dotfiles state}"
-common_config_dirs=(fish xremap rofi)
-i3_config_dirs=(i3 eww nitrogen wallpaper picom)
+common_config_dirs=(fish xremap rofi eww)
+i3_config_dirs=(i3 nitrogen wallpaper picom)
 hyprland_config_dirs=(hypr waybar mako fuzzel)
 i3_local_bin_files=(start-picom start-gxkb)
 
