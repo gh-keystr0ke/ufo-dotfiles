@@ -8,7 +8,7 @@
   "spacing": 4,
   "modules-left": ["custom/launcher", "ext/workspaces", "hyprland/submap", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/ai_usage", "cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
+  "modules-right": ["custom/mail", "custom/ai_usage", "cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
 
   "custom/launcher": {
     "format": "󰣇",
@@ -24,6 +24,17 @@
     "interval": 300,
     "format": "{}",
     "on-click": "~/.config/eww/scripts/ai-popup-toggle.sh"
+  },
+
+  // Proton Mail through Proton Mail Bridge; also feeds the desktop card
+  "custom/mail": {
+    "exec": "~/.config/eww/scripts/mail.py waybar",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 9,
+    "format": "{}",
+    "on-click": "~/.config/eww/scripts/mail.py open",
+    "on-click-right": "xdg-open https://mail.proton.me/u/0/inbox"
   },
 
   "ext/workspaces": {

@@ -342,6 +342,8 @@ $ui: "Inter", "Noto Sans", "Symbols Nerd Font", sans-serif;
 .card .dot.up { color: $green; }
 .card .dot.down { color: #6c7086; }
 .card .dot.bad { color: $red; }
+.card .dot.new { color: $lavender; }
+.card .dot.seen { color: transparent; }
 
 .field {
   background-color: rgba(49, 50, 68, 0.70);

@@ -29,6 +29,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/xremap/start.sh")
     -- eww desktop widgets: visible only on an empty workspace
     hl.exec_cmd("~/.config/eww/scripts/desk-visibility.py")
+    -- mail for the Waybar counter and the desktop card (needs a paid Proton plan)
+    hl.exec_cmd("protonmail-bridge --no-window")
     -- workspace overview daemon (opened by the mouse button below)
     hl.exec_cmd(scripts .. "/overview.py")
 end)

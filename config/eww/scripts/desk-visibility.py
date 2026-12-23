@@ -13,7 +13,7 @@ RUN = os.environ["XDG_RUNTIME_DIR"]
 SIG = os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
 BASE = f"{RUN}/hypr/{SIG}/"
 EWW = ["eww"] + (["-c", os.environ["EWW_DIR"]] if os.environ.get("EWW_DIR") else [])
-DESK = ["desk_left", "desk_right"]
+DESK = ["desk_left", "desk_right", "desk_mail"]
 EVENTS = (b"workspace", b"openwindow", b"closewindow", b"movewindow", b"focusedmon",
           b"activespecial", b"monitor", b"configreloaded")
 

@@ -16,6 +16,10 @@
 (deflisten notes :initial "{\"files\":[],\"tasks\":[],\"open\":0}"
   "~/.config/eww/scripts/cached-loop.sh notes 5 ~/.config/eww/scripts/desk-notes.py list")
 
+; Waybar refreshes the mail cache every minute, the card only follows it
+(deflisten mail :initial "{\"ok\":false,\"unread\":0,\"items\":[],\"error\":\"загрузка…\",\"updated\":\"\"}"
+  "~/.config/eww/scripts/mail.py listen")
+
 (defvar docker-arm "")
 (defvar task-input "")
 (defvar note-input "")
@@ -273,6 +277,21 @@ EWW_EOF
 EWW_EOF
 "))))
 
+;; ------------------------------------------------------------ mail
+(defwidget mail-card []
+  (card :icon "󰇮" :title "Proton Mail" :extra {mail.unread > 0 ? "непрочитанных: ${mail.unread}" : ""} :class "mail"
+    (label :class "warn-text" :halign "start" :xalign 0 :wrap true :visible {!mail.ok} :text {mail.error})
+    (label :class "dim" :halign "start" :visible {mail.ok && arraylength(mail.items) == 0} :text "Писем нет")
+    (box :orientation "v" :space-evenly false :spacing 4
+      (for i in {mail.items}
+        (button :class "row" :onclick "~/.config/eww/scripts/mail.py open '${i.id ?: ''}' '${i.t ?: 0}' &"
+          (box :orientation "h" :space-evenly false :spacing 10
+            (label :class "dot ${i.new ? 'new' : 'seen'}" :valign "center" :text "●")
+            (box :orientation "v" :space-evenly false :hexpand true
+              (label :class {i.new ? "strong" : "small"} :halign "start" :xalign 0 :limit-width 38 :text {i.from})
+              (label :class "dim" :halign "start" :xalign 0 :limit-width 46 :text {i.subject}))
+            (label :class "dim" :valign "start" :text {i.time})))))))
+
 ;; ------------------------------------------------------------ columns
 (defwindow desk_left
   :monitor 0
@@ -297,3 +316,13 @@ EWW_EOF
     (pr-card)
     (docker-card)
     (notes-card)))
+
+;; next to the right column, which is already full
+(defwindow desk_mail
+  :monitor 0
+  :geometry (geometry :x "500px" :y "20px" :width "460px" :anchor "top right")
+  :stacking "bottom"
+  :exclusive false
+  :namespace "eww-desktop"
+  (box :orientation "v" :space-evenly false
+    (mail-card)))
