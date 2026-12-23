@@ -140,6 +140,11 @@ if [ -f "$HOME/.config/xremap/xremap.service" ] && command -v systemctl >/dev/nu
   systemctl --user restart xremap.service >/dev/null 2>&1 || true
 fi
 
+# The mouse keeps its settings onboard, so they are written to it on every rollback.
+if [ -f "$tmp/config/hypr/scripts/mouse-setup.sh" ]; then
+  bash "$tmp/config/hypr/scripts/mouse-setup.sh" || echo "Warning: mouse settings were not applied." >&2
+fi
+
 echo "$profile rollback complete."
 echo "Previous live config backup: $backup_dir"
 echo "Repo itself was not reset."
