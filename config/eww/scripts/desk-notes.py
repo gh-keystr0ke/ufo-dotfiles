@@ -160,7 +160,7 @@ def cmd_add(ident):
         return
     os.makedirs(DIR, exist_ok=True)
     p = os.path.join(DIR, "todo.md") if ident == "todo" else find(ident)
-    ls = lines(p) if os.path.exists(p) else ["# Задачи", ""]
+    ls = lines(p) if os.path.exists(p) else ["# Tasks", ""]
     while ls and not ls[-1].strip():
         ls.pop()
     if ls and ls[-1].startswith("#"):

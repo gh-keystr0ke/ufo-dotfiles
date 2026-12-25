@@ -15,8 +15,8 @@ today = date.today()
 now = datetime.now(TZ)
 
 months = [
-    "", "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    "", "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
 ]
 
 def sunrise_sunset_dt(day: date, lat: float, lon: float, zenith: float = 90.833):
@@ -75,7 +75,7 @@ cal = calendar.Calendar(firstweekday=0)
 
 title = f"{months[today.month]} {today.year}"
 print(title.center(28))
-print(" Пн  Вт  Ср  Чт  Пт  Сб  Вс")
+print(" Mo  Tu  We  Th  Fr  Sa  Su")
 
 for week in cal.monthdayscalendar(today.year, today.month):
     cells = []

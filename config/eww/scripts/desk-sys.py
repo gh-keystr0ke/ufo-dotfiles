@@ -39,11 +39,11 @@ def net_bytes(dev):
 
 
 def rate(bps):
-    for unit in ("Б", "КБ", "МБ"):
+    for unit in ("B", "KB", "MB"):
         if bps < 1000:
-            return f"{bps:.0f} {unit}/с" if unit != "МБ" else f"{bps:.1f} {unit}/с"
+            return f"{bps:.0f} {unit}/s" if unit != "MB" else f"{bps:.1f} {unit}/s"
         bps /= 1000
-    return f"{bps:.1f} ГБ/с"
+    return f"{bps:.1f} GB/s"
 
 
 def temps():
@@ -76,7 +76,7 @@ def gpu():
 def uptime():
     s = int(float(read("/proc/uptime").split()[0]))
     d, h, m = s // 86400, s % 86400 // 3600, s % 3600 // 60
-    return f"{d}д {h}ч" if d else f"{h}ч {m}м"
+    return f"{d}d {h}h" if d else f"{h}h {m}m"
 
 
 def level(p, warn=70, crit=90):
@@ -117,11 +117,11 @@ def main():
         print(json.dumps({
             "cpu": cpu, "cpu_c": level(cpu), "ram": ram, "ram_c": level(ram, 75, 90),
             "disk": disk, "disk_c": level(disk, 80, 92), "gpu": g_use, "gpu_c": level(g_use),
-            "ram_text": f"{used / 1048576:.1f} / {mem['MemTotal'] / 1048576:.0f} ГБ",
-            "disk_text": f"свободно {du.free / 1e9:.0f} ГБ",
+            "ram_text": f"{used / 1048576:.1f} / {mem['MemTotal'] / 1048576:.0f} GB",
+            "disk_text": f"{du.free / 1e9:.0f} GB free",
             "t_cpu": t_cpu, "t_gpu": g_temp, "drives": drives,
             "t_cpu_c": level(t_cpu, 75, 88), "t_gpu_c": level(g_temp, 75, 85),
-            "down": rate(down), "up": rate(up), "iface": dev or "нет сети",
+            "down": rate(down), "up": rate(up), "iface": dev or "offline",
             "load": read("/proc/loadavg").split()[0], "uptime": uptime(),
         }, ensure_ascii=False), flush=True)
         time.sleep(INTERVAL)

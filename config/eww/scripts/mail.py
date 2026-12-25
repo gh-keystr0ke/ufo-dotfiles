@@ -30,7 +30,7 @@ KEY = ["service", os.environ.get("MAIL_KEY", "eww-proton-bridge")]
 CACHE = os.path.join(os.environ["XDG_RUNTIME_DIR"], os.environ.get("MAIL_CACHE", "eww-mail.json"))
 SHOW = 6
 WEB = "https://mail.proton.me/u/0/"
-EMPTY = {"ok": False, "unread": 0, "items": [], "error": "загрузка…", "updated": ""}
+EMPTY = {"ok": False, "unread": 0, "items": [], "error": "loading…", "updated": ""}
 
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_-]{20,200}={0,2}")   # ends up in a shell command
@@ -47,17 +47,17 @@ def connect(user, password, cert=None):
     try:
         m = imaplib.IMAP4(HOST, PORT, timeout=15)
     except OSError:
-        raise Problem("Proton Bridge не запущен")
+        raise Problem("Proton Bridge is off")
     try:
         m.starttls(ctx)
         seen = hashlib.sha256(m.sock.getpeercert(True)).hexdigest()
         if cert and cert != seen:
-            raise Problem("Сертификат Bridge сменился: запусти mail.py setup")
+            raise Problem("Bridge certificate changed: run mail.py setup")
         try:
             # LOGIN with literals would be needed for non-ASCII; Bridge passwords are ASCII
             m.login(user, password)
         except imaplib.IMAP4.error:
-            raise Problem("Bridge не принял логин или пароль: запусти mail.py setup")
+            raise Problem("Bridge rejected login or password: run mail.py setup")
     except BaseException:
         m.shutdown()
         raise
@@ -69,7 +69,7 @@ def secret():
     try:
         return json.loads(p.stdout)
     except ValueError:
-        raise Problem("Не настроено: запусти mail.py setup")
+        raise Problem("Not set up: run mail.py setup")
 
 
 def when(value):
@@ -78,7 +78,7 @@ def when(value):
     except (TypeError, ValueError):
         return ""
     days = (datetime.now().date() - d.date()).days
-    return f"{d:%H:%M}" if days <= 0 else "вчера" if days == 1 else f"{d:%d.%m}" if days < 300 else f"{d:%d.%m.%y}"
+    return f"{d:%H:%M}" if days <= 0 else "yesterday" if days == 1 else f"{d:%d.%m}" if days < 300 else f"{d:%d.%m.%y}"
 
 
 def clean(s):
@@ -108,7 +108,7 @@ def fetch():
     try:
         ok, data = m.select("INBOX", readonly=True)
         if ok != "OK":
-            raise Problem("Bridge ещё синхронизирует почту")
+            raise Problem("Bridge is still syncing mail")
         total = int(data[0])
         unread = len(m.search(None, "UNSEEN")[1][0].split())
         items = []
@@ -128,8 +128,8 @@ def fetch():
                 name, addr = parseaddr(clean(h["From"]))
                 n = int(meta.split()[0])
                 pm_id = clean(h["X-Pm-Internal-Id"])
-                items.append({"n": n, "id": pm_id if SAFE_ID.fullmatch(pm_id) else "", "t": latest.get(n, 0), "from": name or addr or "Без отправителя",
-                              "subject": clean(h["Subject"]) or "(без темы)",
+                items.append({"n": n, "id": pm_id if SAFE_ID.fullmatch(pm_id) else "", "t": latest.get(n, 0), "from": name or addr or "No sender",
+                              "subject": clean(h["Subject"]) or "(no subject)",
                               "time": when(h["Date"]), "new": b"\\Seen" not in meta})
         order = list(latest)
         items.sort(key=lambda i: order.index(i["n"]))
@@ -155,7 +155,7 @@ def refresh():
     except Problem as e:
         data = {**cached(), "ok": False, "error": str(e)}
     except (OSError, imaplib.IMAP4.error, subprocess.SubprocessError, ValueError):
-        data = {**cached(), "ok": False, "error": "Bridge не отвечает"}
+        data = {**cached(), "ok": False, "error": "Bridge unavailable"}
     fd = os.open(CACHE + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         json.dump(data, f, ensure_ascii=False)
@@ -173,7 +173,7 @@ def waybar():
         print(json.dumps({"text": "󰇮", "class": "off", "tooltip": esc("Proton Mail: " + d["error"])}, ensure_ascii=False))
         return
     n = d["unread"]
-    lines = [f"Proton Mail: непрочитанных {n}"] + [f"{i['from']}: {i['subject']}"[:70] for i in d["items"] if i["new"]]
+    lines = [f"Proton Mail: {n} unread"] + [f"{i['from']}: {i['subject']}"[:70] for i in d["items"] if i["new"]]
     print(json.dumps({"text": f"󰇮 {n}" if n else "󰇮", "class": "new" if n else "none",
                       "tooltip": esc("\n".join(lines))}, ensure_ascii=False))
 
@@ -204,17 +204,17 @@ def open_message(pm_id="", t="0"):
 
 
 def setup():
-    print("Открой Proton Mail Bridge → свой аккаунт → Mailbox details (IMAP).")
-    print("Нужны Username и Password оттуда, а не пароль от Proton.\n")
+    print("Open Proton Mail Bridge → your account → Mailbox details (IMAP).")
+    print("Use the Username and Password from there, not your Proton password.\n")
     user = input("Username: ").strip()
-    password = getpass.getpass("Password (не отображается): ").strip()
+    password = getpass.getpass("Password (hidden): ").strip()
     m, cert = connect(user, password)
     m.logout()
     subprocess.run(["secret-tool", "store", "--label=Proton Bridge (eww mail widget)", *KEY],
                    input=json.dumps({"user": user, "password": password, "cert": cert}), text=True, check=True)
-    print("\nПодключение работает, логин сохранён в хранилище паролей.")
+    print("\nConnected, login saved in the system keyring.")
     d = refresh()
-    print(d["error"] or f"Непрочитанных: {d['unread']}")
+    print(d["error"] or f"{d['unread']} unread")
     subprocess.run(["pkill", "-RTMIN+9", "waybar"])
 
 

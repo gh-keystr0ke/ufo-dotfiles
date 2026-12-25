@@ -13,7 +13,7 @@
   "custom/launcher": {
     "format": "󰣇",
     "tooltip": true,
-    "tooltip-format": "Приложения",
+    "tooltip-format": "Launcher",
     "on-click": "fuzzel"
   },
 
@@ -72,7 +72,7 @@
     "format": "󰘚 {percentage}% {icon}",
     "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
     "states": { "warning": 80, "critical": 90 },
-    "tooltip-format": "{used:0.1f} из {total:0.1f} ГиБ, swap {swapUsed:0.1f} ГиБ",
+    "tooltip-format": "{used:0.1f} of {total:0.1f} GiB, swap {swapUsed:0.1f} GiB",
     "interval": 2
   },
   "network": {
@@ -80,7 +80,7 @@
     "format-ethernet": "󰈀",
     "format-disconnected": "󰖪",
     "tooltip-format": "{ifname}: {ipaddr}/{cidr}\n󰇚 {bandwidthDownBytes}  󰕒 {bandwidthUpBytes}",
-    "tooltip-format-disconnected": "Нет сети",
+    "tooltip-format-disconnected": "Offline",
     "interval": 5
   },
   "pulseaudio": {

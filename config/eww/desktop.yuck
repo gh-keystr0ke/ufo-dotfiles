@@ -5,11 +5,11 @@
   "~/.config/eww/scripts/desk-date.py clock")
 (defpoll cal :interval "5m" :initial "{\"title\":\"\",\"offset\":0,\"weeks\":[]}"
   "~/.config/eww/scripts/desk-date.py cal")
-(deflisten wx :initial "{\"city\":\"Пафос\",\"temp\":\"--\",\"feels\":\"--\",\"humidity\":\"--\",\"wind\":\"--\",\"desc\":\"загрузка…\",\"icon\":\"󰖐\",\"sunrise\":\"\",\"sunset\":\"\",\"days\":[]}"
+(deflisten wx :initial "{\"city\":\"Paphos\",\"temp\":\"--\",\"feels\":\"--\",\"humidity\":\"--\",\"wind\":\"--\",\"desc\":\"loading…\",\"icon\":\"󰖐\",\"sunrise\":\"\",\"sunset\":\"\",\"days\":[]}"
   "~/.config/eww/scripts/cached-loop.sh weather 900 ~/.config/eww/scripts/weather-json.sh")
 (deflisten sys :initial "{\"cpu\":0,\"cpu_c\":\"low\",\"ram\":0,\"ram_c\":\"low\",\"disk\":0,\"disk_c\":\"low\",\"gpu\":0,\"gpu_c\":\"low\",\"ram_text\":\"\",\"disk_text\":\"\",\"t_cpu\":0,\"t_gpu\":0,\"drives\":[],\"t_cpu_c\":\"low\",\"t_gpu_c\":\"low\",\"down\":\"\",\"up\":\"\",\"iface\":\"\",\"load\":\"\",\"uptime\":\"\"}"
   "~/.config/eww/scripts/desk-sys.py")
-(deflisten prs :initial "{\"items\":[],\"count\":0,\"error\":\"загрузка…\"}"
+(deflisten prs :initial "{\"items\":[],\"count\":0,\"error\":\"loading…\"}"
   "~/.config/eww/scripts/cached-loop.sh prs 300 ~/.config/eww/scripts/desk-prs.py")
 (deflisten docker :initial "{\"ok\":true,\"running\":0,\"total\":0,\"items\":[]}"
   "~/.config/eww/scripts/cached-loop.sh docker 10 ~/.config/eww/scripts/desk-docker.sh list")
@@ -17,7 +17,7 @@
   "~/.config/eww/scripts/cached-loop.sh notes 5 ~/.config/eww/scripts/desk-notes.py list")
 
 ; Waybar refreshes the mail cache every minute, the card only follows it
-(deflisten mail :initial "{\"ok\":false,\"unread\":0,\"items\":[],\"error\":\"загрузка…\",\"updated\":\"\"}"
+(deflisten mail :initial "{\"ok\":false,\"unread\":0,\"items\":[],\"error\":\"loading…\",\"updated\":\"\"}"
   "~/.config/eww/scripts/mail.py listen")
 
 (defvar docker-arm "")
@@ -42,7 +42,7 @@
       (label :class "wx-icon" :text {wx.icon})
       (box :orientation "v" :space-evenly false :valign "center" :hexpand true
         (label :class "wx-temp" :halign "start" :text "${wx.temp}°  ${wx.desc}")
-        (label :class "dim" :halign "start" :text "${wx.city} · ощущается ${wx.feels}°"))
+        (label :class "dim" :halign "start" :text "${wx.city} · feels ${wx.feels}°"))
       (box :orientation "h" :space-evenly false :spacing 14 :valign "center"
         (for d in {wx.days}
           (box :orientation "v" :space-evenly false :spacing 2
@@ -51,7 +51,7 @@
             (label :class "small" :text "${d.max}°/${d.min}°")))))
     (box :class "wx-more" :orientation "h" :space-evenly false :spacing 16
       (label :class "dim" :text "󰖎 ${wx.humidity}%")
-      (label :class "dim" :text "󰖝 ${wx.wind} м/с")
+      (label :class "dim" :text "󰖝 ${wx.wind} m/s")
       (label :class "dim" :text "󰖜 ${wx.sunrise}")
       (label :class "dim" :text "󰖛 ${wx.sunset}"))))
 
@@ -71,7 +71,7 @@
       (cal-nav :text "󰅁" :offset {cal.offset - 1})
       (cal-nav :text "󰅂" :offset {cal.offset + 1}))
     (box :class "cal-week" :orientation "h"
-      (for d in "[\"пн\",\"вт\",\"ср\",\"чт\",\"пт\",\"сб\",\"вс\"]"
+      (for d in "[\"Mo\",\"Tu\",\"We\",\"Th\",\"Fr\",\"Sa\",\"Su\"]"
         (label :class "cal-name" :text d)))
     (for w in {cal.weeks}
       (box :class "cal-week" :orientation "h"
@@ -104,12 +104,12 @@
     (label :class "small" :text text)))
 
 (defwidget system-card []
-  (card :icon "󰍛" :title "Система" :extra "󰔟 ${sys.uptime}"
+  (card :icon "󰍛" :title "System" :extra "󰔟 ${sys.uptime}"
     (box :orientation "h"
       (ring :name "CPU" :value {sys.cpu} :level {sys.cpu_c})
       (ring :name "RAM" :value {sys.ram} :level {sys.ram_c})
       (ring :name "GPU" :value {sys.gpu} :level {sys.gpu_c})
-      (ring :name "Диск" :value {sys.disk} :level {sys.disk_c}))
+      (ring :name "Disk" :value {sys.disk} :level {sys.disk_c}))
     (box :class "kv-row" :orientation "h"
       (kv :icon "󰘚" :text {sys.ram_text} :level {sys.ram_c})
       (kv :icon "󰋊" :text {sys.disk_text} :level {sys.disk_c}))
@@ -137,25 +137,25 @@
   (box :orientation "h" :space-evenly false :spacing 8
     (image :path "/home/ks/.config/eww/assets/${icon}.light.svg" :image-width 16 :image-height 16)
     (label :class "strong" :text {p.name})
-    (label :class "warn-text" :visible {p.stale ?: false} :text "старые данные")
-    (label :class "warn-text" :visible {!p.ok} :text "нет данных")))
+    (label :class "warn-text" :visible {p.stale ?: false} :text "old data")
+    (label :class "warn-text" :visible {!p.ok} :text "no data")))
 
 (defwidget ai-meters [p icon]
   (box :orientation "v" :space-evenly false :spacing 6
     (ai-head :p p :icon icon)
-    (meter :name "5ч" :value {p.five} :left {p.reset5})
-    (meter :name "7д" :value {p.seven} :left {p.reset7})
+    (meter :name "5h" :value {p.five} :left {p.reset5})
+    (meter :name "7d" :value {p.seven} :left {p.reset7})
     (children)))
 
 (defwidget ai-gemini []
   (box :orientation "h" :space-evenly false :spacing 8
     (image :path "/home/ks/.config/eww/assets/gemini.light.svg" :image-width 16 :image-height 16)
     (label :class "strong" :text "Gemini" :hexpand true :halign "start")
-    (label :class "small" :tooltip "Google не отдаёт процент квоты, поэтому здесь число запросов"
-           :text "${ai-usage.gemini.five} за 5ч · ${ai-usage.gemini.seven} за 7д")))
+    (label :class "small" :tooltip "Google reports no quota percentage, so this is a request count"
+           :text "${ai-usage.gemini.five} in 5h · ${ai-usage.gemini.seven} in 7d")))
 
 (defwidget ai-card []
-  (card :icon "󰚩" :title "Лимиты AI" :extra "обновлено ${ai-usage.updated}"
+  (card :icon "󰚩" :title "AI limits" :extra "updated ${ai-usage.updated}"
     (ai-meters :p {ai-usage.claude} :icon "claude"
       (image :class "spark" :visible {(ai-usage.claude.chart ?: "") != ""} :path {(ai-usage.claude.chart ?: "") != "" ? ai-usage.claude.chart : "/home/ks/.config/eww/assets/claude.svg"}))
     (ai-meters :p {ai-usage.codex} :icon "openai"
@@ -172,13 +172,13 @@
     (ai-meters :p {ai-usage.claude} :icon "claude")
     (ai-meters :p {ai-usage.codex} :icon "openai")
     (ai-gemini)
-    (label :class "dim" :halign "end" :text "обновлено ${ai-usage.updated}")))
+    (label :class "dim" :halign "end" :text "updated ${ai-usage.updated}")))
 
 ;; ------------------------------------------------------------ PR / MR
 (defwidget pr-card []
-  (card :icon "󰘬" :title "PR и MR" :extra {prs.count > 0 ? "${prs.count}" : ""}
+  (card :icon "󰘬" :title "PR & MR" :extra {prs.count > 0 ? "${prs.count}" : ""}
     (label :class "dim" :halign "start" :visible {prs.count == 0}
-           :text {prs.error != "" ? prs.error : "Открытых нет"})
+           :text {prs.error != "" ? prs.error : "None open"})
     (scroll :vscroll true :hscroll false :visible {prs.count > 0}
             :height {prs.count > 3 ? 156 : prs.count * 52}
       (box :orientation "v" :space-evenly false :spacing 4
@@ -189,13 +189,13 @@
               (box :orientation "v" :space-evenly false :hexpand true
                 (label :class "strong" :halign "start" :xalign 0 :limit-width 40 :text {p.title})
                 (label :class "dim" :halign "start" :xalign 0 :limit-width 46 :text {p.ref}))
-              (label :class "tag" :visible {p.role == "review"} :valign "center" :text "ревью"))))))))
+              (label :class "tag" :visible {p.role == "review"} :valign "center" :text "review"))))))))
 
 ;; ------------------------------------------------------------ docker
 (defwidget docker-card []
-  (card :icon "󰡨" :title "Docker" :extra "${docker.running} из ${docker.total}"
+  (card :icon "󰡨" :title "Docker" :extra "${docker.running} of ${docker.total}"
     (label :class "dim" :halign "start" :visible {!docker.ok || docker.total == 0}
-           :text {docker.ok ? "Контейнеров нет" : "Docker не отвечает"})
+           :text {docker.ok ? "No containers" : "Docker unavailable"})
     (scroll :vscroll true :hscroll false :visible {docker.total > 0}
             :height {docker.total > 11 ? 330 : docker.total * 30}
       (box :orientation "v" :space-evenly false
@@ -206,19 +206,19 @@
             (label :class "dim" :text {c.status})
             ;; stopping needs a second click, so a stray one cannot kill a database
             (button :class "icon-btn ${docker-arm == c.name ? 'armed' : ''}"
-                    :tooltip {!c.up ? "Запустить" : docker-arm == c.name ? "Нажми ещё раз, чтобы остановить" : "Остановить"}
+                    :tooltip {!c.up ? "Start" : docker-arm == c.name ? "Click again to stop" : "Stop"}
                     :timeout "2s"
                     :onclick {!c.up ? "~/.config/eww/scripts/desk-docker.sh start '${c.name}' &"
                               : docker-arm == c.name
                                 ? "${EWW_CMD} update docker-arm=; ~/.config/eww/scripts/desk-docker.sh stop '${c.name}' &"
                                 : "${EWW_CMD} update docker-arm='${c.name}'; (sleep 4; ${EWW_CMD} update docker-arm=) &"}
-              {!c.up ? "󰐊" : docker-arm == c.name ? "стоп?" : "󰓛"})))))))
+              {!c.up ? "󰐊" : docker-arm == c.name ? "stop?" : "󰓛"})))))))
 
 ;; ------------------------------------------------------------ notes
 ; Typed text goes through a quoted heredoc, so the shell never interprets it.
 (defwidget notes-card []
-  (card :icon "󰎞" :title "Заметки" :extra {notes.open > 0 ? "открыто: ${notes.open}" : ""} :class "notes"
-    (box :class "field" :orientation "h" :space-evenly false :spacing 8 :tooltip "Новая задача в todo.md: впиши и нажми Enter"
+  (card :icon "󰎞" :title "Notes" :extra {notes.open > 0 ? "${notes.open} open" : ""} :class "notes"
+    (box :class "field" :orientation "h" :space-evenly false :spacing 8 :tooltip "New task in todo.md: type and press Enter"
      (label :class "kv-icon" :text "󰐕")
      (input :hexpand true :value task-input
            :onaccept "${EWW_CMD} update task-input=' '; ${EWW_CMD} update task-input=; ~/.config/eww/scripts/desk-notes.py add todo <<'EWW_EOF'
@@ -226,13 +226,13 @@
 EWW_EOF
 "))
     (label :class "dim" :halign "start" :visible {arraylength(notes.files) == 0}
-           :text "Пусто. Впиши задачу выше и нажми Enter")
+           :text "Empty. Type a task above, press Enter")
     (scroll :vscroll true :hscroll false :visible {arraylength(notes.files) > 0}
             :height {arraylength(notes.files) * 36 + arraylength(notes.tasks) * 32 + 14 > 330 ? 330 : arraylength(notes.files) * 36 + arraylength(notes.tasks) * 32 + 14}
       (box :orientation "v" :space-evenly false :spacing 2
         (box :orientation "v" :space-evenly false :spacing 2 (for t in {notes.tasks}
           (box :class "row" :orientation "h" :space-evenly false :spacing 10
-            (button :class "check" :tooltip "Отметить выполненной"
+            (button :class "check" :tooltip "Mark as done"
                     :onclick "~/.config/eww/scripts/desk-notes.py toggle ${t.file} ${t.line} ${t.key} &" "󰄱")
             (label :class "small" :hexpand true :halign "start" :xalign 0 :limit-width 38 :text {t.text})
             (label :class "dim" :limit-width 12 :text {t.name}))))
@@ -264,12 +264,12 @@ EWW_EOF
     (box :class "card-head" :orientation "h" :space-evenly false :spacing 10
       (label :class "card-icon" :text "󰎞")
       (label :class "note-title" :hexpand true :halign "start" :limit-width 60 :text {note.name})
-      (button :class "icon-btn" :tooltip "Закрыть"
+      (button :class "icon-btn" :tooltip "Close"
               :onclick "${EWW_CMD} close note_view" "󰅖"))
     (scroll :vscroll true :hscroll false :vexpand true
       (box :orientation "v" :space-evenly false :spacing 6
         (for b in {note.blocks} (md-block :b b))))
-    (box :class "field" :orientation "h" :space-evenly false :spacing 8 :tooltip "Добавить задачу в эту заметку: впиши и нажми Enter"
+    (box :class "field" :orientation "h" :space-evenly false :spacing 8 :tooltip "Add a task to this note: type and press Enter"
      (label :class "kv-icon" :text "󰐕")
      (input :hexpand true :value note-input
            :onaccept "~/.config/eww/scripts/desk-notes.sh ${EWW_CONFIG_DIR} add ${note.id} <<'EWW_EOF'
@@ -279,9 +279,9 @@ EWW_EOF
 
 ;; ------------------------------------------------------------ mail
 (defwidget mail-card []
-  (card :icon "󰇮" :title "Proton Mail" :extra {mail.unread > 0 ? "непрочитанных: ${mail.unread}" : ""} :class "mail"
+  (card :icon "󰇮" :title "Proton Mail" :extra {mail.unread > 0 ? "${mail.unread} unread" : ""} :class "mail"
     (label :class "warn-text" :halign "start" :xalign 0 :wrap true :visible {!mail.ok} :text {mail.error})
-    (label :class "dim" :halign "start" :visible {mail.ok && arraylength(mail.items) == 0} :text "Писем нет")
+    (label :class "dim" :halign "start" :visible {mail.ok && arraylength(mail.items) == 0} :text "No mail")
     (box :orientation "v" :space-evenly false :spacing 4
       (for i in {mail.items}
         (button :class "row" :onclick "~/.config/eww/scripts/mail.py open '${i.id ?: ''}' '${i.t ?: 0}' &"

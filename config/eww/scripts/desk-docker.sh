@@ -12,16 +12,16 @@ case "${1:-list}" in
            up: (.State == "running"),
            bad: ((.Status | test("unhealthy")) or .State == "restarting" or .State == "dead"),
            status: (.Status
-             | sub("^Up "; "") | sub("^Exited \\((?<c>\\d+)\\) "; "код \(.c) · ")
+             | sub("^Up "; "") | sub("^Exited \\((?<c>\\d+)\\) "; "exit \(.c) · ")
              | sub("About an? "; "1 ") | sub("Less than a second"; "0 s")
-             | sub(" \\(.*\\)$"; "") | sub(" ago$"; " назад")
-             | sub(" seconds?"; "с") | sub(" minutes?"; "м") | sub(" hours?"; "ч")
-             | sub(" days?"; "д") | sub(" weeks?"; "нед") | sub(" months?"; "мес"))})
+             | sub(" \\(.*\\)$"; "")
+             | sub(" seconds?"; "s") | sub(" minutes?"; "m") | sub(" hours?"; "h")
+             | sub(" days?"; "d") | sub(" weeks?"; "w") | sub(" months?"; "mo"))})
       | sort_by([(.up | not), .name])
       | {ok: true, running: (map(select(.up)) | length), total: length, items: .}' <<<"$out"
     ;;
   start|stop)
-    docker "$1" "$2" >/dev/null 2>&1 || notify-send "Docker" "Не удалось: $1 $2"
+    docker "$1" "$2" >/dev/null 2>&1 || notify-send "Docker" "Failed: $1 $2"
     touch "$HOME/.cache/eww/docker.kick"
     ;;
 esac

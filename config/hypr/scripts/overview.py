@@ -614,9 +614,9 @@ class Overview:
         chip = max(34, nw + 18)
         apps = card.apps[:6]
         if card.new:
-            title = "Новый стол"
+            title = "New desk"
         elif not card.windows:
-            title = "Пусто"
+            title = "Empty"
         elif len(card.apps) == 1 and len(card.windows) == 1:
             title = card.windows[0]["title"] or self.icons.get(card.apps[0])[1]
         else:

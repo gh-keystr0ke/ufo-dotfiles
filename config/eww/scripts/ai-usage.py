@@ -35,15 +35,15 @@ def human_left(target):
         return ""
     secs = int((target - now()).total_seconds())
     if secs <= 0:
-        return "сброшено"
+        return "reset"
     d, rem = divmod(secs, 86400)
     h, rem = divmod(rem, 3600)
     m = rem // 60
     if d:
-        return f"через {d}д {h}ч"
+        return f"in {d}d {h}h"
     if h:
-        return f"через {h}ч {m}м"
-    return f"через {max(m, 1)}м"
+        return f"in {h}h {m}m"
+    return f"in {max(m, 1)}m"
 
 
 def provider(name, five, seven, r5=None, r7=None, kind="pct", **extra):

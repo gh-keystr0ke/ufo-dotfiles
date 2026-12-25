@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # eww deflisten: print cached AI usage immediately, then on every cache change.
 cache="$HOME/.cache/eww/ai-usage.json"
-placeholder='{"claude":{"name":"Claude","ok":false,"kind":"pct","five":0,"seven":0,"five_px":0,"seven_px":0,"reset5":"загрузка…","reset7":"","chart":""},"codex":{"name":"Codex","ok":false,"kind":"pct","five":0,"seven":0,"five_px":0,"seven_px":0,"reset5":"загрузка…","reset7":"","chart":""},"gemini":{"name":"Gemini","ok":false,"kind":"count","five":0,"seven":0,"five_px":0,"seven_px":0,"reset5":"","reset7":""},"max":0,"updated":"--:--"}'
+placeholder='{"claude":{"name":"Claude","ok":false,"kind":"pct","five":0,"seven":0,"five_px":0,"seven_px":0,"reset5":"loading…","reset7":"","chart":""},"codex":{"name":"Codex","ok":false,"kind":"pct","five":0,"seven":0,"five_px":0,"seven_px":0,"reset5":"loading…","reset7":"","chart":""},"gemini":{"name":"Gemini","ok":false,"kind":"count","five":0,"seven":0,"five_px":0,"seven_px":0,"reset5":"","reset7":""},"max":0,"updated":"--:--"}'
 
 age() { echo $(( $(date +%s) - $(stat -c %Y "$cache" 2>/dev/null || echo 0) )); }
 

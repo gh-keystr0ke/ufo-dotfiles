@@ -23,7 +23,7 @@ def add(host, role, title, url, repo, num, draft):
         return
     seen.add(url)
     items.append({"host": host, "icon": "󰊤" if host == "github" else "󰮠", "role": role,
-                  "title": title, "url": url, "ref": f"{repo} #{num}" + (" · черновик" if draft else "")})
+                  "title": title, "url": url, "ref": f"{repo} #{num}" + (" · draft" if draft else "")})
 
 
 for role, flag in (("review", "--review-requested=@me"), ("mine", "--author=@me")):
@@ -47,4 +47,4 @@ except Exception:
 if len(errors) == 2:
     sys.exit(1)  # keep the cached list while offline
 print(json.dumps({"items": items, "count": len(items),
-                  "error": ("нет ответа: " + ", ".join(errors)) if errors else ""}, ensure_ascii=False))
+                  "error": ("no reply: " + ", ".join(errors)) if errors else ""}, ensure_ascii=False))
