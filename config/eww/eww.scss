@@ -306,6 +306,9 @@ $ui: "Inter", "Noto Sans", "Symbols Nerd Font", sans-serif;
 .ring.medium { color: $yellow; background-color: rgba(205, 214, 244, 0.12); }
 .ring.high { color: $red; background-color: rgba(205, 214, 244, 0.12); }
 .card .ring-value { font-size: 15px; font-weight: 700; }
+.ring-btn, .history { padding: 0; }
+.history { background-repeat: no-repeat; background-position: center; }
+.card .ring-btn:hover .dim { color: $lavender; }
 .kv-row { margin-top: 4px; }
 .card .kv-icon { color: $lavender; font-size: 15px; }
 .card .t-medium { color: $yellow; }

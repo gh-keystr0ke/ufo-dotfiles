@@ -7,7 +7,7 @@
   "~/.config/eww/scripts/desk-date.py cal")
 (deflisten wx :initial "{\"city\":\"Paphos\",\"temp\":\"--\",\"feels\":\"--\",\"humidity\":\"--\",\"wind\":\"--\",\"desc\":\"loading…\",\"icon\":\"󰖐\",\"sunrise\":\"\",\"sunset\":\"\",\"days\":[]}"
   "~/.config/eww/scripts/cached-loop.sh weather 900 ~/.config/eww/scripts/weather-json.sh")
-(deflisten sys :initial "{\"cpu\":0,\"cpu_c\":\"low\",\"ram\":0,\"ram_c\":\"low\",\"disk\":0,\"disk_c\":\"low\",\"gpu\":0,\"gpu_c\":\"low\",\"ram_text\":\"\",\"disk_text\":\"\",\"t_cpu\":0,\"t_gpu\":0,\"drives\":[],\"t_cpu_c\":\"low\",\"t_gpu_c\":\"low\",\"down\":\"\",\"up\":\"\",\"iface\":\"\",\"load\":\"\",\"uptime\":\"\"}"
+(deflisten sys :initial "{\"cpu\":0,\"cpu_c\":\"low\",\"ram\":0,\"ram_c\":\"low\",\"disk\":0,\"disk_c\":\"low\",\"gpu\":0,\"gpu_c\":\"low\",\"ram_text\":\"\",\"disk_text\":\"\",\"t_cpu\":0,\"t_gpu\":0,\"drives\":[],\"t_cpu_c\":\"low\",\"t_gpu_c\":\"low\",\"down\":\"\",\"up\":\"\",\"iface\":\"\",\"load\":\"\",\"uptime\":\"\",\"charts\":{}}"
   "~/.config/eww/scripts/desk-sys.py")
 (deflisten prs :initial "{\"items\":[],\"count\":0,\"error\":\"loading…\"}"
   "~/.config/eww/scripts/cached-loop.sh prs 300 ~/.config/eww/scripts/desk-prs.py")
@@ -21,6 +21,7 @@
   "~/.config/eww/scripts/mail.py listen")
 
 (defvar docker-arm "")
+(defvar sys-view "")
 (defvar task-input "")
 (defvar note-input "")
 (defvar note "{\"id\":\"\",\"name\":\"\",\"blocks\":[]}")
@@ -103,26 +104,43 @@
     (label :class "kv-icon t-${level ?: 'low'}" :text icon)
     (label :class "small" :text text)))
 
+; a click on the ring fills the card with its history, a click on the history goes back
+(defwidget ring-button [name value level view]
+  (button :class "ring-btn" :tooltip "Show the last 20 minutes" :onclick "${EWW_CMD} update sys-view=${view}"
+    (ring :name name :value value :level level)))
+
+; a CSS background, because an (image) in a hidden stack page stays blank until the next update
+(defwidget history [view]
+  (button :class "history" :tooltip "Back" :onclick "${EWW_CMD} update sys-view="
+          :style {(sys.charts[view] ?: "") != "" ? "background-image: url('${sys.charts[view]}');" : ""}
+    {(sys.charts[view] ?: "") == "" ? "Collecting data…" : ""}))
+
 (defwidget system-card []
-  (card :icon "󰍛" :title "System" :extra "󰔟 ${sys.uptime}"
-    (box :orientation "h"
-      (ring :name "CPU" :value {sys.cpu} :level {sys.cpu_c})
-      (ring :name "RAM" :value {sys.ram} :level {sys.ram_c})
-      (ring :name "GPU" :value {sys.gpu} :level {sys.gpu_c})
-      (ring :name "Disk" :value {sys.disk} :level {sys.disk_c}))
-    (box :class "kv-row" :orientation "h"
-      (kv :icon "󰘚" :text {sys.ram_text} :level {sys.ram_c})
-      (kv :icon "󰋊" :text {sys.disk_text} :level {sys.disk_c}))
-    (box :orientation "h"
-      (kv :icon "󰇚" :text {sys.down})
-      (kv :icon "󰕒" :text {sys.up}))
-    (box :orientation "h"
-      (kv :icon "󰔏" :text "CPU ${sys.t_cpu}°" :level {sys.t_cpu_c})
-      (kv :icon "󰔏" :text "GPU ${sys.t_gpu}°" :level {sys.t_gpu_c}))
-    (box :orientation "h"
-      (for d in {sys.drives}
-        (box :tooltip {d.model}
-          (kv :icon "󰋊" :text "${d.name}  ${d.t}°" :level {d.c}))))))
+  (card :icon "󰍛" :title {sys-view == "cpu" ? "CPU" : sys-view == "ram" ? "RAM" : "System"}
+        :extra {sys-view == "cpu" ? "${sys.cpu}%" : sys-view == "ram" ? "${sys.ram}% · ${sys.ram_text}" : "󰔟 ${sys.uptime}"}
+    ; the stack keeps the card the same height in every view
+    (stack :selected {sys-view == "cpu" ? 1 : sys-view == "ram" ? 2 : 0} :transition "crossfade" :same-size true
+      (box :orientation "v" :space-evenly false :spacing 10
+        (box :orientation "h"
+          (ring-button :name "CPU" :value {sys.cpu} :level {sys.cpu_c} :view "cpu")
+          (ring-button :name "RAM" :value {sys.ram} :level {sys.ram_c} :view "ram")
+          (ring :name "GPU" :value {sys.gpu} :level {sys.gpu_c})
+          (ring :name "Disk" :value {sys.disk} :level {sys.disk_c}))
+        (box :class "kv-row" :orientation "h"
+          (kv :icon "󰘚" :text {sys.ram_text} :level {sys.ram_c})
+          (kv :icon "󰋊" :text {sys.disk_text} :level {sys.disk_c}))
+        (box :orientation "h"
+          (kv :icon "󰇚" :text {sys.down})
+          (kv :icon "󰕒" :text {sys.up}))
+        (box :orientation "h"
+          (kv :icon "󰔏" :text "CPU ${sys.t_cpu}°" :level {sys.t_cpu_c})
+          (kv :icon "󰔏" :text "GPU ${sys.t_gpu}°" :level {sys.t_gpu_c}))
+        (box :orientation "h"
+          (for d in {sys.drives}
+            (box :tooltip {d.model}
+              (kv :icon "󰋊" :text "${d.name}  ${d.t}°" :level {d.c})))))
+      (history :view "cpu")
+      (history :view "ram"))))
 
 ;; ------------------------------------------------------------ AI limits
 (defwidget meter [name value left]
