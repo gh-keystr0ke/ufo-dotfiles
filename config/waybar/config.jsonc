@@ -8,7 +8,7 @@
   "spacing": 4,
   "modules-left": ["custom/launcher", "ext/workspaces", "hyprland/submap", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/mail", "custom/ai_usage", "cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
+  "modules-right": ["custom/mail", "custom/ai_usage", "custom/cpu", "memory", "network", "pulseaudio", "hyprland/language", "tray"],
 
   "custom/launcher": {
     "format": "󰣇",
@@ -62,11 +62,13 @@
     "tooltip": false,
     "on-click": "~/.config/eww/scripts/calendar-drop-toggle.sh"
   },
-  "cpu": {
-    "format": "󰍛 {usage}% {icon}",
-    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
-    "states": { "warning": 70, "critical": 90 },
-    "interval": 2
+  // Load like the built-in module, but the tooltip lists the busiest programs instead of cores
+  "custom/cpu": {
+    "exec": "~/.config/waybar/scripts/cpu.py",
+    "return-type": "json",
+    "restart-interval": 5,
+    "format": "󰍛 {}% {icon}",
+    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
   },
   "memory": {
     "format": "󰘚 {percentage}% {icon}",

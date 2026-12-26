@@ -57,7 +57,7 @@ window#waybar {
 #clock,
 #custom-mail,
 #custom-ai_usage,
-#cpu,
+#custom-cpu,
 #memory,
 #network,
 #pulseaudio,
@@ -106,10 +106,10 @@ window#waybar {
 #custom-ai_usage.warn { color: @yellow; }
 #custom-ai_usage.crit { color: @red; }
 
-#cpu.warning,
+#custom-cpu.warning,
 #memory.warning { color: @yellow; }
 
-#cpu.critical,
+#custom-cpu.critical,
 #memory.critical,
 #network.disconnected,
 #pulseaudio.muted { color: @red; }
