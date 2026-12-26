@@ -24,6 +24,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpm reload -n")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
+    -- animates pictures that have a shader next to them, e.g. 2.frag
+    hl.exec_cmd(scripts .. "/live-wallpaper.py")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("mako")
     hl.exec_cmd("~/.config/xremap/start.sh")
